@@ -103,6 +103,7 @@ and uses `text:entityMap`.
 | `text:taxonomyDirectory` | no | see [Taxonomy directory](#taxonomy-directory) | Storage for hierarchical facet ordinals. Same value forms as `text:directory` |
 | `text:storeValues` | no | `false` | Does not change what SHACL documents store: `idx:stored` sets that per field. The value is part of the index's configuration fingerprint |
 | `text:analyzer` | no | `StandardAnalyzer` | Index-wide default analyzer |
+| `text:defineAnalyzers` | no | — | Named filters, tokenizers and analyzers (`text:defineFilter`, `text:defineTokenizer`, `text:defineAnalyzer`) that an `idx:analyzer` uses through `text:ConfigurableAnalyzer` or `text:DefinedAnalyzer`, as in [Jena's text index](https://jena.apache.org/documentation/query/text-query.html). `text:addLang` is refused: a SHACL index has no per-language analyzers. A `text:DefinedAnalyzer` naming nothing defined here fails the index at load |
 | `text:queryAnalyzer` | no | per field | Index-wide query analyzer. When set, it replaces every per-field query analyzer, and a warning is logged if any field has its own |
 | `text:splitOnWhitespace` | no | `true` | Split the query string at whitespace before each field's analyzer runs. With `false`, a keyword-analyzed field receives the whole string as one term, spaces included |
 | `text:autoGeneratePhraseQueries` | no | `true` | When an analyzer splits one word into pieces, the pieces must occur together and in order. `E45/5326` matches only `e45` followed by `5326`. Requires `text:splitOnWhitespace true`; the index fails to load otherwise |
