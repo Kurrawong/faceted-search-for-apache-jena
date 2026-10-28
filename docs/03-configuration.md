@@ -103,13 +103,26 @@ and uses `text:entityMap`.
 | `text:taxonomyDirectory` | no | see [Taxonomy directory](#taxonomy-directory) | Storage for hierarchical facet ordinals. Same value forms as `text:directory` |
 | `text:storeValues` | no | `false` | Does not change what SHACL documents store: `idx:stored` sets that per field. The value is part of the index's configuration fingerprint |
 | `text:analyzer` | no | `StandardAnalyzer` | Index-wide default analyzer |
-| `text:defineAnalyzers` | no | — | Named filters, tokenizers and analyzers (`text:defineFilter`, `text:defineTokenizer`, `text:defineAnalyzer`) that an `idx:analyzer` uses through `text:ConfigurableAnalyzer` or `text:DefinedAnalyzer`, as in [Jena's text index](https://jena.apache.org/documentation/query/text-query.html). `text:addLang` is refused: a SHACL index has no per-language analyzers. A `text:DefinedAnalyzer` naming nothing defined here fails the index at load |
+| `text:defineAnalyzers` | no | — | Named filters, tokenizers and analyzers (`text:defineFilter`, `text:defineTokenizer`, `text:defineAnalyzer`) that an `idx:analyzer` uses through `text:ConfigurableAnalyzer` or `text:DefinedAnalyzer`, as in [Jena's text index](https://jena.apache.org/documentation/query/text-query.html). `text:addLang` is refused: a SHACL index has no per-language analyzers. A `text:DefinedAnalyzer` naming nothing defined here fails the index at load. See [Upgrading an index that lists `text:defineAnalyzers`](#upgrading-an-index-that-lists-textdefineanalyzers) |
 | `text:queryAnalyzer` | no | per field | Index-wide query analyzer. When set, it replaces every per-field query analyzer, and a warning is logged if any field has its own |
 | `text:splitOnWhitespace` | no | `true` | Split the query string at whitespace before each field's analyzer runs. With `false`, a keyword-analyzed field receives the whole string as one term, spaces included |
 | `text:autoGeneratePhraseQueries` | no | `true` | When an analyzer splits one word into pieces, the pieces must occur together and in order. `E45/5326` matches only `e45` followed by `5326`. Requires `text:splitOnWhitespace true`; the index fails to load otherwise |
 | `text:exposeConfig` | no | `false` | Lets [`luc:config`](02-sparql-api.md#lucconfig) return this index's configuration. See below |
 
 A boolean or integer setting with a value of another type is an error.
+
+### Upgrading an index that lists `text:defineAnalyzers`
+
+Earlier builds ignored `text:defineAnalyzers` on a SHACL index. A field whose `idx:analyzer`
+was a `text:DefinedAnalyzer` was analysed with the index-wide default instead, without a
+warning. It now gets the analyzer it names, so an index built before is analysed one way
+on disk and another at query time, and searches can miss documents. Rebuild it. Startup
+reports the index's configuration fingerprint as a mismatch, because the fingerprint
+records the field's analyzer class, which was none before.
+
+A field that used a defined tokenizer or filter through `text:ConfigurableAnalyzer` failed
+on its first write before, so no index of that kind exists to rebuild. `idx:boost` and
+`idx:twinOf` are read at query time and need no rebuild.
 
 ### `text:exposeConfig`
 
