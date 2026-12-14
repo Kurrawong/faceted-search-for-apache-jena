@@ -206,6 +206,7 @@ import org.apache.jena.query.text.changes.TestDatasetMonitor;
 
     // Classic Lucene query syntax reaching the queryString argument
     , TestLuceneQuerySyntax.class
+    , TestSearchCountAgreement.class
 
     , TestMultiEntityTypeScenarios.class
 })
