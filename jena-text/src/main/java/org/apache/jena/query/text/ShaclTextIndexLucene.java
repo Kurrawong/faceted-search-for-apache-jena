@@ -89,7 +89,6 @@ import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.*;
-import org.apache.lucene.search.NamedMatches;
 import org.apache.lucene.store.ByteBuffersDirectory;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.analysis.Analyzer;
@@ -848,33 +847,43 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
     }
 
     /**
-     * Build a query with NamedMatches wrapping for field attribution.
-     * For multi-field queries, each field gets a named sub-query so
-     * we can later determine which field(s) matched each hit.
+     * The text part of a search: the query string over the search fields, or null when there
+     * is no query string. Every read path parses the query string here, so a search, its
+     * count and its facets match the same entities.
      */
-    protected Query buildNamedQuery(String queryString, List<String> resolvedFields) throws ParseException {
-        if ("*".equals(queryString)) {
-            return new MatchAllDocsQuery();
+    Query textQuery(String queryString, List<String> resolvedFields) throws ParseException {
+        if (queryString == null || queryString.isEmpty()) {
+            return null;
         }
-        // Per-field named clause, with child-scoped fields wrapped in ToParentBlockJoinQuery
-        // so a matching child-doc clause surfaces its parent in the result iteration.
+        return parseQueryForFields(queryString, resolvedFields);
+    }
+
+    /**
+     * The query a search runs, before the parent filter: the text part and the part of the
+     * CQL filter that compiles to Lucene, both required. A residual CQL expression is
+     * logged and ignored. With neither part it is a {@link MatchAllDocsQuery}.
+     *
+     * @param textQuery from {@link #textQuery}, or null
+     * @param cqlFilter the filter, or null
+     */
+    Query searchQuery(Query textQuery, CqlExpression cqlFilter) {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        for (String fieldName : resolvedFields) {
-            Query fieldQuery = newQueryParser(List.of(fieldName)).parse(queryString);
-            ShaclIndexMapping.FieldDef fd = shaclMapping.findFieldByName(fieldName);
-            String name = fd != null ? fd.getFieldIRI().getURI() : fieldName;
-            Query named = NamedMatches.wrapQuery(name, fieldQuery);
-            ShaclIndexMapping.NestedDef scope = shaclMapping.findNestedDefForFieldName(fieldName);
-            if (scope != null) {
-                named = wrapAsParent(named);
+        if (textQuery != null) {
+            bq.add(textQuery, BooleanClause.Occur.MUST);
+        }
+        if (cqlFilter != null) {
+            CqlToLuceneCompiler compiler = new CqlToLuceneCompiler(shaclMapping, facetsConfig, getQueryAnalyzer());
+            CqlToLuceneCompiler.CompileResult cr = compiler.compile(cqlFilter);
+            if (cr.pushed() != null) {
+                bq.add(cr.pushed(), BooleanClause.Occur.MUST);
             }
-            bq.add(named, BooleanClause.Occur.SHOULD);
+            if (cr.residual() != null) {
+                log.warn("CQL filter has residual expressions that cannot be pushed to Lucene and will be ignored: {}",
+                    cr.residual().toCanonical());
+            }
         }
         BooleanQuery built = bq.build();
-        if (built.clauses().size() == 1) {
-            return built.clauses().get(0).query();
-        }
-        return built;
+        return built.clauses().isEmpty() ? new MatchAllDocsQuery() : built;
     }
 
     /**
@@ -932,30 +941,9 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
             CqlExpression cqlFilter, List<SortSpec> sortSpecs, SearchCursor cursor, int limit,
             String labelPrefix) {
         try {
-            Query textQuery;
-            if (qs == null || qs.isEmpty()) {
-                textQuery = new MatchAllDocsQuery();
-            } else {
-                textQuery = buildNamedQuery(qs, resolvedFields);
-            }
-
-            Query finalQuery;
-            if (cqlFilter != null) {
-                BooleanQuery.Builder combined = new BooleanQuery.Builder();
-                combined.add(textQuery, BooleanClause.Occur.MUST);
-                CqlToLuceneCompiler compiler = new CqlToLuceneCompiler(shaclMapping, facetsConfig, getQueryAnalyzer());
-                CqlToLuceneCompiler.CompileResult result = compiler.compile(cqlFilter);
-                if (result.pushed() != null) {
-                    combined.add(result.pushed(), BooleanClause.Occur.MUST);
-                }
-                if (result.residual() != null) {
-                    log.warn("CQL filter has residual expressions ignored: {}",
-                        result.residual().toCanonical());
-                }
-                finalQuery = combined.build();
-            } else {
-                finalQuery = textQuery;
-            }
+            Query parsed = textQuery(qs, resolvedFields);
+            Query textQuery = parsed != null ? parsed : new MatchAllDocsQuery();
+            Query finalQuery = searchQuery(parsed, cqlFilter);
 
             Query searchQuery = filterToParents(finalQuery);
             int maxHits = limit > 0 ? limit : MAX_N;
@@ -1079,7 +1067,7 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
     }
 
     /**
-     * Compute field-level matches for each hit using Lucene's Matches/NamedMatches API,
+     * Compute field-level matches for each hit using Lucene's Matches API,
      * in doc-ID order. Only the matched fields and their datatype and language twins are
      * decoded. A hit with no match gets an empty list; under a match-all text query every
      * hit does.
@@ -1117,24 +1105,16 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
                     return;
                 }
 
-                // Which fields matched: named matches carry the field IRI. Without any, fall
-                // back to asking each searched field.
+                // Which fields matched: each searched field with a match in this document.
                 List<Node> matchedIRIs = new ArrayList<>();
                 List<ShaclIndexMapping.FieldDef> matchedDefs = new ArrayList<>();
-                for (NamedMatches nm : NamedMatches.findNamedMatches(matches)) {
-                    String name = nm.getName();
-                    matchedIRIs.add(NodeFactory.createURI(name));
-                    matchedDefs.add(shaclMapping.findField(name));
-                }
-                if (matchedIRIs.isEmpty()) {
-                    for (String fieldName : resolvedFields) {
-                        MatchesIterator mi = matches.getMatches(fieldName);
-                        if (mi != null && mi.next()) {
-                            ShaclIndexMapping.FieldDef fd = shaclMapping.findFieldByName(fieldName);
-                            matchedIRIs.add(fd != null ? fd.getFieldIRI()
-                                : NodeFactory.createLiteralString(fieldName));
-                            matchedDefs.add(fd);
-                        }
+                for (String fieldName : resolvedFields) {
+                    MatchesIterator mi = matches.getMatches(fieldName);
+                    if (mi != null && mi.next()) {
+                        ShaclIndexMapping.FieldDef fd = shaclMapping.findFieldByName(fieldName);
+                        matchedIRIs.add(fd != null ? fd.getFieldIRI()
+                            : NodeFactory.createLiteralString(fieldName));
+                        matchedDefs.add(fd);
                     }
                 }
 
@@ -3094,25 +3074,8 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
 
         IndexSearcher searcher = acquireSearcher();
         try {
-            BooleanQuery.Builder combined = new BooleanQuery.Builder();
-
-            Query valueQuery = null;
-            if (qs != null && !qs.isEmpty()) {
-                valueQuery = parseQueryForFields(qs, resolved);
-                combined.add(valueQuery, BooleanClause.Occur.MUST);
-            }
-
-            if (cqlFilter != null) {
-                CqlToLuceneCompiler compiler = new CqlToLuceneCompiler(shaclMapping, facetsConfig, getQueryAnalyzer());
-                CqlToLuceneCompiler.CompileResult result = compiler.compile(cqlFilter);
-                if (result.pushed() != null) {
-                    combined.add(result.pushed(), BooleanClause.Occur.MUST);
-                }
-                if (result.residual() != null) {
-                    log.warn("CQL filter has residual expressions that cannot be pushed to Lucene and will be ignored: {}",
-                        result.residual().toCanonical());
-                }
-            }
+            Query valueQuery = textQuery(qs, resolved);
+            Query combined = searchQuery(valueQuery, cqlFilter);
 
             int maxHits = limit > 0 ? limit : MAX_N;
             Sort luceneSort = buildLuceneSort(sortSpecs);
@@ -3122,9 +3085,9 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
 
             TopDocs topDocs;
             if (luceneSort != null) {
-                topDocs = searcher.search(filterToParents(combined.build()), maxHits, luceneSort);
+                topDocs = searcher.search(filterToParents(combined), maxHits, luceneSort);
             } else {
-                topDocs = searcher.search(filterToParents(combined.build()), maxHits);
+                topDocs = searcher.search(filterToParents(combined), maxHits);
             }
 
             return textHits(searcher, topDocs.scoreDocs, resolved, valueQuery, luceneSort != null);
@@ -3171,29 +3134,11 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
             IndexReader indexReader = searcher.getIndexReader();
             List<String> resolved = resolveSearchFields(searchFields);
 
-            BooleanQuery.Builder combined = new BooleanQuery.Builder();
-
-            if (queryString != null && !queryString.isEmpty()) {
-                combined.add(parseQueryForFields(queryString, resolved), BooleanClause.Occur.MUST);
-            }
-
-            if (cqlFilter != null) {
-                CqlToLuceneCompiler compiler = new CqlToLuceneCompiler(shaclMapping, facetsConfig, getQueryAnalyzer());
-                CqlToLuceneCompiler.CompileResult cr = compiler.compile(cqlFilter);
-                if (cr.pushed() != null) {
-                    combined.add(cr.pushed(), BooleanClause.Occur.MUST);
-                }
-                if (cr.residual() != null) {
-                    log.warn("CQL filter has residual expressions that cannot be pushed to Lucene and will be ignored: {}",
-                        cr.residual().toCanonical());
-                }
-            }
-
+            Query query = searchQuery(textQuery(queryString, resolved), cqlFilter);
             FacetsCollector fc = null;
-            BooleanQuery bq = combined.build();
-            if (!bq.clauses().isEmpty()) {
+            if (!(query instanceof MatchAllDocsQuery)) {
                 fc = new FacetsCollector();
-                searcher.search(filterToParents(bq), fc);
+                searcher.search(filterToParents(query), fc);
             }
 
             Facets facets = createCombinedFacets(indexReader, fc, facetFieldsToQuery);
@@ -3322,23 +3267,9 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
         try {
             IndexReader indexReader = searcher.getIndexReader();
 
-            BooleanQuery.Builder base = new BooleanQuery.Builder();
-            if (queryString != null && !queryString.isEmpty()) {
-                base.add(parseQueryForFields(queryString, resolveSearchFields(searchFields)), BooleanClause.Occur.MUST);
-            }
-            if (!baseClauses.isEmpty()) {
-                CqlExpression baseFilter = baseClauses.size() == 1
-                    ? baseClauses.get(0) : new CqlExpression.CqlAnd(baseClauses);
-                CqlToLuceneCompiler.CompileResult cr = compiler.compile(baseFilter);
-                if (cr.pushed() != null) {
-                    base.add(cr.pushed(), BooleanClause.Occur.MUST);
-                }
-                if (cr.residual() != null) {
-                    log.warn("CQL filter has residual expressions that cannot be pushed to Lucene and will be ignored: {}",
-                        cr.residual().toCanonical());
-                }
-            }
-            BooleanQuery baseQuery = base.build();
+            CqlExpression baseFilter = baseClauses.isEmpty() ? null
+                : baseClauses.size() == 1 ? baseClauses.get(0) : new CqlExpression.CqlAnd(baseClauses);
+            Query baseQuery = searchQuery(textQuery(queryString, resolveSearchFields(searchFields)), baseFilter);
             List<ShaclIndexMapping.FieldDef> dimOrder = new ArrayList<>(dims.keySet());
             List<Query> dimQueries = new ArrayList<>(dimQueryByField.values());
 
@@ -3359,7 +3290,7 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
             }
 
             SidewaysHits hits = collectSidewaysHits(searcher,
-                filterToParents(baseQuery.clauses().isEmpty() ? null : baseQuery), dimQueries);
+                filterToParents(baseQuery instanceof MatchAllDocsQuery ? null : baseQuery), dimQueries);
             FacetsCollector full = hits.full();
 
             if (!fullFlat.isEmpty()) {
@@ -3543,29 +3474,8 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
     public long countQueryWithCql(String queryString, List<String> searchFields, CqlExpression cqlFilter) {
         IndexSearcher searcher = acquireSearcher();
         try {
-            IndexReader indexReader = searcher.getIndexReader();
             List<String> resolved = resolveSearchFields(searchFields);
-            BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            if (queryString != null && !queryString.isEmpty()) {
-                bq.add(parseQueryForFields(queryString, resolved), BooleanClause.Occur.MUST);
-            }
-            if (cqlFilter != null) {
-                CqlToLuceneCompiler compiler = new CqlToLuceneCompiler(shaclMapping, facetsConfig, getQueryAnalyzer());
-                CqlToLuceneCompiler.CompileResult cr = compiler.compile(cqlFilter);
-                if (cr.pushed() != null) {
-                    bq.add(cr.pushed(), BooleanClause.Occur.MUST);
-                }
-                if (cr.residual() != null) {
-                    log.warn("CQL filter has residual expressions that cannot be pushed to Lucene and will be ignored: {}",
-                        cr.residual().toCanonical());
-                }
-            }
-            BooleanQuery query = bq.build();
-            if (query.clauses().isEmpty()) {
-                // numDocs() counts parent + child docs; we want parents only.
-                return searcher.count(PARENT_DOC_FILTER);
-            }
-            return searcher.count(filterToParents(query));
+            return searcher.count(filterToParents(searchQuery(textQuery(queryString, resolved), cqlFilter)));
         } catch (IOException ex) {
             throw new TextIndexException("countQueryWithCql", ex);
         } catch (ParseException ex) {
