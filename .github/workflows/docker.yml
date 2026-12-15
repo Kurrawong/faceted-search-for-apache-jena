@@ -143,6 +143,11 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      ## Runs the Docker quick start of docs/01-user-guide.md against the image
+      ## just built: its books.ttl and config.ttl, its query and its update.
+      - name: Smoke-test fuseki-lucene-shacl with the user guide quick start
+        run: sh build-files/docker/test/test-runtime-quickstart.sh fuseki-lucene-shacl:scan
+
       - name: Scan fuseki-lucene-shacl (HIGH, CRITICAL)
         uses: aquasecurity/trivy-action@master
         with:
