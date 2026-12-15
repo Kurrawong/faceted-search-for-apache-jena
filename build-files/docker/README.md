@@ -152,13 +152,16 @@ Run Fuseki with pre-built databases:
 ```bash
 docker run \
   -v "./databases:/databases" \
-  -v "./config.ttl:/config/config.ttl" \
+  -v "./config.ttl:/config.ttl" \
   -p 3030:3030 \
   ghcr.io/kurrawong/fuseki-lucene-shacl:latest
 ```
 
-The runtime image starts Fuseki with `--config /config/config.ttl` and enables
+The runtime image starts Fuseki with `--config /config.ttl` and enables
 the `jdk.incubator.vector` module for native access.
+
+For a first run with in-memory data and no loader, see the Docker quick start in
+[docs/01-user-guide.md](../../docs/01-user-guide.md#quick-start-with-docker).
 
 ## Building Locally
 
