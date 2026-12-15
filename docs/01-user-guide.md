@@ -9,6 +9,32 @@ In SHACL mode, each resource that matches a shape's `sh:targetClass` becomes one
 document. Each `sh:property` in the shape adds the values at its `sh:path` to a typed
 field of that document.
 
+## Quick start with Docker
+
+Prerequisite: Docker. The image `ghcr.io/kurrawong/fuseki-lucene-shacl` is Fuseki with
+this index. It holds no data and no configuration.
+
+1. Save `books.ttl` and `config.ttl` from [step 2](#2-write-the-data) and
+   [step 3](#3-write-the-configuration) below in one directory.
+2. Start the server from that directory:
+
+   ```bash
+   docker run --rm -p 3030:3030 \
+     -v "$PWD/config.ttl:/config.ttl:ro" \
+     -v "$PWD/books.ttl:/books.ttl:ro" \
+     ghcr.io/kurrawong/fuseki-lucene-shacl:latest
+   ```
+
+3. Run the query in [step 5](#5-run-a-query).
+
+The image starts Fuseki with `--config /config.ttl`. The configuration names its data as
+`<books.ttl>`, which resolves against the location of `config.ttl`, so the data is
+mounted beside it at `/books.ttl`. The index is in memory and is built at each start.
+
+`latest` follows the default branch. To pin a version, use a `sha-<commit>` tag. For data
+on disk, load it with the loader image and mount the database into the runtime image. See
+[build-files/docker/README.md](../build-files/docker/README.md).
+
 ## Deploying with Fuseki
 
 Prerequisites: Java 21 or later and Maven 3.9 or later.
