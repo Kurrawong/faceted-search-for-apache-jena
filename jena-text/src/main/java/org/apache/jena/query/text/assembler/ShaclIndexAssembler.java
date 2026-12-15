@@ -740,7 +740,7 @@ public class ShaclIndexAssembler {
         Analyzer analyzer = null;
         Statement analyzerStmt = fieldRes.getProperty(IndexVocab.pAnalyzer);
         if (analyzerStmt != null && analyzerStmt.getObject().isResource()) {
-            analyzer = (Analyzer) a.open(analyzerStmt.getObject().asResource());
+            analyzer = openAnalyzer(a, analyzerStmt, fieldName);
         }
         Node analyzerNode = analyzerStmt != null && analyzerStmt.getObject().isResource()
             ? analyzerStmt.getObject().asNode()
@@ -749,7 +749,7 @@ public class ShaclIndexAssembler {
         Analyzer queryAnalyzer = null;
         Statement queryAnalyzerStmt = fieldRes.getProperty(IndexVocab.pQueryAnalyzer);
         if (queryAnalyzerStmt != null && queryAnalyzerStmt.getObject().isResource()) {
-            queryAnalyzer = (Analyzer) a.open(queryAnalyzerStmt.getObject().asResource());
+            queryAnalyzer = openAnalyzer(a, queryAnalyzerStmt, fieldName);
         }
         Node queryAnalyzerNode = queryAnalyzerStmt != null && queryAnalyzerStmt.getObject().isResource()
             ? queryAnalyzerStmt.getObject().asNode()
@@ -770,7 +770,7 @@ public class ShaclIndexAssembler {
                 throw new TextIndexException(
                     "idx:normalizer on field '" + fieldName + "' must reference an analyzer resource.");
             }
-            normalizer = (Analyzer) a.open(normalizerStmt.getObject().asResource());
+            normalizer = openAnalyzer(a, normalizerStmt, fieldName);
             normalizerNode = normalizerStmt.getObject().asNode();
         }
 
@@ -800,6 +800,28 @@ public class ShaclIndexAssembler {
         log.debug("Parsed canonical field: {} type={} facetable={}", fieldDef.getFieldName(),
             fieldDef.getFieldType(), fieldDef.isFacetable());
         return new CanonicalFieldSpec(fieldDef, analyzerNode, queryAnalyzerNode, normalizerNode);
+    }
+
+    /**
+     * The analyzer a field's {@code stmt} names. One that opens to nothing is refused: that
+     * is a {@code text:DefinedAnalyzer} whose name no {@code text:defineAnalyzers} loaded so
+     * far has defined, and the field would otherwise fall back to the default analyzer unseen.
+     * Names are registered for the whole JVM, as in Jena's text index, so this does not check
+     * that the index defines the name itself: one another index defined resolves too.
+     */
+    private static Analyzer openAnalyzer(Assembler a, Statement stmt, String fieldName) {
+        Resource spec = stmt.getObject().asResource();
+        Analyzer analyzer = (Analyzer) a.open(spec);
+        if (analyzer == null) {
+            Statement use = spec.getProperty(TextVocab.pUseAnalyzer);
+            throw new TextIndexException("idx:" + stmt.getPredicate().getLocalName() + " on field '" + fieldName
+                + "' is no analyzer"
+                + (use == null ? "" : ": text:useAnalyzer " + use.getObject()
+                    + " names an analyzer no text:defineAnalyzers loaded in this JVM has defined. Analyzer"
+                    + " names are shared by every index in the JVM; define it in this index's own"
+                    + " text:defineAnalyzers."));
+        }
+        return analyzer;
     }
 
     /**

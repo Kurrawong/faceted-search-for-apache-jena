@@ -103,12 +103,40 @@ and uses `text:entityMap`.
 | `text:taxonomyDirectory` | no | see [Taxonomy directory](#taxonomy-directory) | Storage for hierarchical facet ordinals. Same value forms as `text:directory` |
 | `text:storeValues` | no | `false` | Does not change what SHACL documents store: `idx:stored` sets that per field. The value is part of the index's configuration fingerprint |
 | `text:analyzer` | no | `StandardAnalyzer` | Index-wide default analyzer |
+| `text:defineAnalyzers` | no | — | Named filters, tokenizers and analyzers (`text:defineFilter`, `text:defineTokenizer`, `text:defineAnalyzer`) that an `idx:analyzer` uses through `text:ConfigurableAnalyzer` or `text:DefinedAnalyzer`, as in [Jena's text index](https://jena.apache.org/documentation/query/text-query.html). `text:addLang` is refused: a SHACL index has no per-language analyzers. Names defined here are registered for the whole JVM, as in Jena's text index, so a `text:DefinedAnalyzer` also resolves a name another index defined; one whose name no index loaded so far has defined fails the index at load. Define every name an index uses in its own list, so it does not depend on which index loads first. See [Upgrading an index that lists `text:defineAnalyzers`](#upgrading-an-index-that-lists-textdefineanalyzers) |
 | `text:queryAnalyzer` | no | per field | Index-wide query analyzer. When set, it replaces every per-field query analyzer, and a warning is logged if any field has its own |
 | `text:splitOnWhitespace` | no | `true` | Split the query string at whitespace before each field's analyzer runs. With `false`, a keyword-analyzed field receives the whole string as one term, spaces included |
 | `text:autoGeneratePhraseQueries` | no | `true` | When an analyzer splits one word into pieces, the pieces must occur together and in order. `E45/5326` matches only `e45` followed by `5326`. Requires `text:splitOnWhitespace true`; the index fails to load otherwise |
 | `text:exposeConfig` | no | `false` | Lets [`luc:config`](02-sparql-api.md#lucconfig) return this index's configuration. See below |
 
 A boolean or integer setting with a value of another type is an error.
+
+### Upgrading an index that lists `text:defineAnalyzers`
+
+Earlier builds ignored `text:defineAnalyzers` on a SHACL index, so a `text:DefinedAnalyzer`
+resolved to nothing, without a warning:
+
+- **On a field** (`idx:analyzer`), the field was analysed with the index-wide analyzer
+  instead.
+- **Index-wide** (`text:analyzer`), every field with no `idx:analyzer` of its own was
+  analysed with StandardAnalyzer.
+
+Both now get the analyzer they name, so an index built before is analysed one way on disk
+and another at query time, and searches can miss documents. Rebuild it. Startup reports
+the index's configuration fingerprint as a mismatch in both cases: the fingerprint records
+a field's analyzer class, which was none before, and now also the index-wide analyzer's.
+
+The index-wide analyzer is recorded only when it is not StandardAnalyzer, so a
+configuration with no `text:analyzer` keeps its fingerprint. One whose `text:analyzer` is
+any other analyzer reports a mismatch once against an index built before this change, even
+if that analyzer always resolved: startup cannot tell the two apart. Rebuilding clears it
+and is safe.
+
+A field that used a defined tokenizer or filter through `text:ConfigurableAnalyzer` failed
+on its first write before, so no index of that kind exists to rebuild.
+
+*[TestShaclDefineAnalyzers](../jena-text/src/test/java/org/apache/jena/query/text/TestShaclDefineAnalyzers.java)
+reopens an index built under the old fallback and expects the mismatch.*
 
 ### `text:exposeConfig`
 
