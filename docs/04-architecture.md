@@ -267,18 +267,12 @@ rebuildEntityDocuments(subject)
   ├── No profile matches → deleteEntityByUri()
   ├── Blank-node subject → log a warning, skip
   └── For each matching profile:
-        ├── Profile has idx:externalSource → log a warning, skip (see below)
         ├── ShaclEntityBuilder builds the Entity from the union of all graphs
         └── indexer.updateEntityForProfile(entity, profile)
               ├── docFromMapping() and child documents → one block
               ├── Delete the block by (docIdField + discriminator) term query
               └── addDocuments(block): children first, parent last
 ```
-
-A profile with an `idx:externalSource` is rebuild-only. A rebuild from the graph alone
-would write the document without its external children, and Lucene has no partial
-update. The producer therefore ignores live changes to such entities and logs that the
-document is stale until `ShaclBulkIndexer` runs again.
 
 ---
 
@@ -297,8 +291,7 @@ document is stale until `ShaclBulkIndexer` runs again.
 
 `ShaclIndexMapping.NestedDef` is a repeated, correlated child collection:
 
-- `nestedName`: the child scope name. It is derived from `idx:joinPath`, or taken from the
-  required `idx:nestedName` when the block has an `idx:externalSource`.
+- `nestedName`: the child scope name. It is derived from `idx:joinPath`.
 - `joinPath`: the SHACL path that enumerates child nodes.
 - `joinSteps`: the ordered forward and inverse predicate steps, for change monitoring.
 - `joinPredicates`: the set of join predicates, for change monitoring.

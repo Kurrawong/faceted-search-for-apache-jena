@@ -218,5 +218,4 @@ is an explicit co-located property: identifiers and prov-qualified attributions.
 > handled by SQL pushdown separately. **That exclusion is withdrawn.** The
 > discrimination there is by a co-located property value, mechanically identical to
 > the qualified-identifier pattern this design does cover, and the selector built
-> here is what makes it work. See
-> [2026-07-27_external_content_indexing_design.md](2026-07-27_external_content_indexing_design.md).
+> here is what makes it work.

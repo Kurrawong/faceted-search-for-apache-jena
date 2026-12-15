@@ -30,7 +30,7 @@ definition, and users expect a title match first.
 `ShaclTextIndexLucene.resolveSearchFields()` expands `"default"` to every field marked
 `idx:defaultSearch true`, and `parseQueryForFields()` hands that list to a
 `MultiFieldQueryParser`
-([ShaclTextIndexLucene.java:672](../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
+([ShaclTextIndexLucene.java:672](../../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
 That produces a flat `BooleanQuery` of `SHOULD` clauses, one per field, unweighted, with
 scores **summed** across clauses.
 
@@ -114,7 +114,7 @@ Costs and constraints, all of which we have to design around:
   `BytesRef` terms, not a parsed query.
 - **Norms required.** Every combined field must have norms. Our `TEXT` fields use
   `TextField.TYPE_STORED` / `TYPE_NOT_STORED`
-  ([ShaclTextIndexLucene.java:1337](../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)),
+  ([ShaclTextIndexLucene.java:1337](../../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)),
   which keeps norms on, so this holds today — but it must be asserted, because a future
   `omitNorms` option would silently break scoring.
 - **Same index options across the combined fields**, and `KEYWORD` fields cannot join the
@@ -178,7 +178,7 @@ Rules:
   exists.
 - Only meaningful on `TEXT` fields. On any other type it is a config error at parse time,
   following the precedent set by `idx:normalizer`, which rejects non-`KEYWORD` fields
-  ([ShaclIndexAssembler.java:629](../jena-text/src/main/java/org/apache/jena/query/text/assembler/ShaclIndexAssembler.java)).
+  ([ShaclIndexAssembler.java:629](../../jena-text/src/main/java/org/apache/jena/query/text/assembler/ShaclIndexAssembler.java)).
 - Carried on `ShaclIndexMapping.FieldDef` as a `float`, with `getWeight()`.
 
 **It does not go in the fingerprint.** `ShaclConfigFingerprint` hashes only what determines
@@ -206,7 +206,7 @@ server config:
 - With `"default"`, all `defaultSearch` fields participate at their configured weights.
 
 `parseFieldSpec` currently returns a `List<String>`
-([ShaclTextQueryPF.java:309](../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextQueryPF.java));
+([ShaclTextQueryPF.java:309](../../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextQueryPF.java));
 it becomes a `List<WeightedField>` — record of `(String fieldIRI, Float weightOverride)` —
 threaded through `resolveSearchFields`. Per the fork's policy, no compatibility shim for the
 old internal signature is needed.
@@ -241,7 +241,7 @@ to say so plainly rather than hide it:
 
 `buildNamedQuery` wraps each field's sub-query in `NamedMatches` so `luc:match` can report
 which field matched
-([ShaclTextIndexLucene.java:752](../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
+([ShaclTextIndexLucene.java:752](../../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
 A `CombinedFieldQuery` deliberately erases that distinction — pooling is the whole point —
 so it cannot carry per-field names.
 

@@ -158,7 +158,7 @@ constraint evaluation. The index runs no validation and produces no validation r
   tasks are the same: the `sh:` vocabulary, `ShaclPaths.parsePath`, and the constraint
   components. A field occurrence's value constraints and a `sh:node` step's filter are
   jena-shacl node shapes, and the index asks only whether one node conforms to one shape
-  ([2026-10-12_shacl_node_occurrence_filters_design.md](2026-10-12_shacl_node_occurrence_filters_design.md)).
+  ([2026-10-12_shacl_node_occurrence_filters_design.md](design-notes/2026-10-12_shacl_node_occurrence_filters_design.md)).
   The `idx:` settings stay in the index's own mapping; jena-shacl does not read them.
 
 ---
@@ -188,8 +188,7 @@ one block, which is deleted and added as a unit. A full rebuild needs no partial
 logic, and each document always matches the current graph.
 
 **Consequence:** The cost of a change grows with the number of triples and child records
-of the entity. A profile with an `idx:externalSource` cannot be rebuilt from the graph,
-so the change listener skips it and `ShaclBulkIndexer` rebuilds it.
+of the entity.
 
 ---
 
