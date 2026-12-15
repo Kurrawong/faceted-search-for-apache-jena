@@ -7,9 +7,9 @@ issues: "#159 #160 #161"
 
 # Spatial: Full Geometry-Type Coverage and CQL Spatial Operators
 
-Implementation plan for issues [#159](https://github.com/Kurrawong/jena/issues/159),
-[#160](https://github.com/Kurrawong/jena/issues/160) and
-[#161](https://github.com/Kurrawong/jena/issues/161), split into five PRs that land in
+Implementation plan for issues [#159](https://github.com/Kurrawong/faceted-search-for-apache-jena/issues/159),
+[#160](https://github.com/Kurrawong/faceted-search-for-apache-jena/issues/160) and
+[#161](https://github.com/Kurrawong/faceted-search-for-apache-jena/issues/161), split into five PRs that land in
 a fixed order. Every claim about current behaviour was verified against `main` at
 `536b979b4f` by reading the cited line. The line numbers quoted in the three issues
 were taken from a different branch and are off by up to ~200 lines; the numbers here

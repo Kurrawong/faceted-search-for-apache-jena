@@ -13,10 +13,10 @@ Apache Jena — a Java framework for semantic web and linked data applications. 
 This tracks `apache/jena` as an upstream source, but is a **standalone repo**, not a
 GitHub-level fork (`isFork: false`).
 
-- **Ours:** `Kurrawong/jena` (`origin`) — all issues, PRs, and pushes go here
+- **Ours:** `Kurrawong/faceted-search-for-apache-jena` (`origin`) — all issues, PRs, and pushes go here
 - **Upstream:** `apache/jena` — do NOT create issues, PRs, or push to this repo
 
-Always use `-R Kurrawong/jena` if there is any ambiguity. Never use `-R apache/jena`
+Always use `-R Kurrawong/faceted-search-for-apache-jena` if there is any ambiguity. Never use `-R apache/jena`
 for write operations.
 
 `upstream` is not configured by default. To add it:
