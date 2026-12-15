@@ -36,7 +36,7 @@ Given `ex:OpenPitMine rdfs:subClassOf ex:Mine` and a shape with `sh:targetClass 
 an entity typed only `ex:OpenPitMine` is not indexed, and nothing reports that. The same
 applies to a value reached through an occurrence with `sh:class ex:Mine`.
 
-No document records this as intended. [03-configuration.md](03-configuration.md) describes
+No document records this as intended. [03-configuration.md](../03-configuration.md) describes
 `sh:class` as "only index values whose reached node has this `rdf:type`", which states the
 behaviour without saying it departs from SHACL. A reader who knows SHACL expects
 subclasses to match.
@@ -118,7 +118,7 @@ reserves `FINGERPRINT_VERSION` for serialisation changes. A version this build d
 recognise reports `UNKNOWN`, which logs at `INFO`. Two options:
 
 1. Bump `FINGERPRINT_VERSION` to 2 and record the change in the upgrade notes of
-   [03-configuration.md](03-configuration.md) as "rebuild the index after upgrading", as was
+   [03-configuration.md](../03-configuration.md) as "rebuild the index after upgrading", as was
    done for the taxonomy-directory default. Existing indexes report `UNKNOWN`.
 2. Add the class semantics to the serialised text without bumping the version, so every
    existing index reports `MISMATCH` and logs at `WARN`.
@@ -215,16 +215,16 @@ Not reused:
 
 ### Documents to change
 
-[06-design-decisions.md](06-design-decisions.md) records "Parse config using standard Jena
+[06-design-decisions.md](../06-design-decisions.md) records "Parse config using standard Jena
 RDF API — no jena-shacl dependency", and
-[04-architecture.md](04-architecture.md) repeats "No jena-shacl dependency" in the
+[04-architecture.md](../04-architecture.md) repeats "No jena-shacl dependency" in the
 `ShaclIndexAssembler` row. The reason given, "we're reading config, not running
 validation", still holds for the validator. Amend both to say the index reuses
 `jena-shacl`'s vocabulary and path handling and still does not validate.
 
-Also update `sh:targetClass` and `sh:class` in [03-configuration.md](03-configuration.md),
-line 7 of [01-user-guide.md](01-user-guide.md), and line 21 of
-[04-architecture.md](04-architecture.md), which all describe exact `rdf:type` matching.
+Also update `sh:targetClass` and `sh:class` in [03-configuration.md](../03-configuration.md),
+line 7 of [01-user-guide.md](../01-user-guide.md), and line 21 of
+[04-architecture.md](../04-architecture.md), which all describe exact `rdf:type` matching.
 
 ## Sequencing
 

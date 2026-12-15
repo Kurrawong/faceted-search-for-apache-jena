@@ -62,7 +62,7 @@ import org.junit.Test;
 /**
  * Confirms the current (pre-normalizer) runtime behaviour of sortable / exact-match
  * KEYWORD fields, as described in
- * {@code docs/2026-06-25_keyword_normalizer_for_sortable_fields.md}:
+ * {@code docs/design-notes/2026-06-25_keyword_normalizer_for_sortable_fields.md}:
  *
  * <ol>
  *   <li><b>KEYWORD sort is raw UTF-8 byte order</b> — case-sensitive and not locale

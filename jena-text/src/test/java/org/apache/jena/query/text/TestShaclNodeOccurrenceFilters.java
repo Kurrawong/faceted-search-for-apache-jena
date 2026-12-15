@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
  * {@code sh:node} shape's filter, and evaluates that shape's field occurrences from each
  * kept node.
  * <p>
- * Design: {@code docs/2026-10-12_shacl_node_occurrence_filters_design.md}.
+ * Design: {@code docs/design-notes/2026-10-12_shacl_node_occurrence_filters_design.md}.
  */
 public class TestShaclNodeOccurrenceFilters {
 

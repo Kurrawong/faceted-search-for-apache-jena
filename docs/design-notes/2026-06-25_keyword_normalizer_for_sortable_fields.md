@@ -14,7 +14,7 @@ to attach `SortedDocValues` to a tokenized field. Our code makes this explicit:
 
 - `ShaclTextIndexLucene.buildLuceneSort()` throws
   `"Cannot sort on TEXT field '…'. Use KEYWORD for sortable fields."`
-  ([ShaclTextIndexLucene.java:2362](../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
+  ([ShaclTextIndexLucene.java:2362](../../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
 
 This is **not** a fork limitation — it is how every Lucene-based system works
 (Elasticsearch makes you sort on `name.keyword`, not `name`). The correct model is the
@@ -42,7 +42,7 @@ wants for a person/organisation/title field.
 
 The same problem affects exact match: `in` / `=` on a KEYWORD field compiles to a
 `TermInSetQuery` / `TermQuery` over the **verbatim** indexed term
-([CqlToLuceneCompiler.java:542-547](../jena-text/src/main/java/org/apache/jena/query/text/cql/CqlToLuceneCompiler.java)),
+([CqlToLuceneCompiler.java:542-547](../../jena-text/src/main/java/org/apache/jena/query/text/cql/CqlToLuceneCompiler.java)),
 so a filter for `"Smith"` will not match an indexed `"smith"`.
 
 ## What the fix is — and what it is *not*
@@ -83,7 +83,7 @@ paths, for two independent reasons:
    analyzer. Our KEYWORD path uses `StringField` + `SortedDocValuesField`, and the
    `analyzer` slot on a KEYWORD `FieldDef` is currently **inert**
    (only `TextField` paths consult the per-field analyzer; the writer is built with a
-   single `getAnalyzer()` at [ShaclTextIndexLucene.java:1942](../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
+   single `getAnalyzer()` at [ShaclTextIndexLucene.java:1942](../../jena-text/src/main/java/org/apache/jena/query/text/ShaclTextIndexLucene.java)).
 
 The right primitive is **`Analyzer.normalize(field, text)`** — purpose-built to turn a
 string into a single normalized `BytesRef` by running char filters + multi-term-aware
@@ -96,7 +96,7 @@ A new optional field-level property, `idx:normalizer`, pointing at an `Analyzer`
 **Only valid on `KEYWORD` fields — a hard build failure on any other field type** (it
 signals a config mistake; see touch point #3). It reuses the **existing** analyzer-assembler
 machinery (`a.open(resource)`, exactly as `idx:analyzer` / `idx:queryAnalyzer` already do at
-[ShaclIndexAssembler.java:354,363](../jena-text/src/main/java/org/apache/jena/query/text/assembler/ShaclIndexAssembler.java)),
+[ShaclIndexAssembler.java:354,363](../../jena-text/src/main/java/org/apache/jena/query/text/assembler/ShaclIndexAssembler.java)),
 so it inherits everything that machinery already supports.
 
 ### What you can do today vs what this adds
@@ -135,7 +135,7 @@ on the KEYWORD field does nothing**, because the KEYWORD index path uses `String
 field (applied via `Analyzer.normalize()` to the term + sort key). For the case-insensitive
 common case you reuse the **upstream** built-in `text:LowerCaseKeywordAnalyzer`
 (`LowerCaseKeywordAnalyzerAssembler`, stock Apache Jena, registered at
-[TextAssembler.java:40](../jena-text/src/main/java/org/apache/jena/query/text/assembler/TextAssembler.java)) —
+[TextAssembler.java:40](../../jena-text/src/main/java/org/apache/jena/query/text/assembler/TextAssembler.java)) —
 a keyword tokenizer + lowercase. So you don't have to *define* the analyzer, only point at
 it:
 
@@ -174,7 +174,7 @@ field:orgNameSort
 **(b) The existing `text:defineAnalyzers` registry** — jena-text already has a global
 named-analyzer registry (`text:defineAnalyzers (...)` + `text:DefinedAnalyzer` /
 `text:useAnalyzer`, backed by `Util.getDefinedAnalyzer(key)` in
-[DefinedAnalyzerAssembler.java:48](../jena-text/src/main/java/org/apache/jena/query/text/assembler/DefinedAnalyzerAssembler.java)).
+[DefinedAnalyzerAssembler.java:48](../../jena-text/src/main/java/org/apache/jena/query/text/assembler/DefinedAnalyzerAssembler.java)).
 Define an analyzer once at the top of config, then reference it by key:
 
 ```turtle

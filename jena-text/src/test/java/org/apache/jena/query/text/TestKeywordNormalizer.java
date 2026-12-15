@@ -63,7 +63,7 @@ import org.junit.Test;
  * {@link TestKeywordRawSortAndExactMatch} asserts that a KEYWORD field WITHOUT a normalizer
  * is raw/case-sensitive; this asserts that adding a lower-casing normalizer makes both
  * the sort key and exact match case-insensitive, per
- * {@code docs/2026-06-25_keyword_normalizer_for_sortable_fields.md}.
+ * {@code docs/design-notes/2026-06-25_keyword_normalizer_for_sortable_fields.md}.
  */
 public class TestKeywordNormalizer {
 

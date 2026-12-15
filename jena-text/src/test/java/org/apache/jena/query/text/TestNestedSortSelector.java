@@ -60,7 +60,7 @@ import org.junit.Test;
 /**
  * End-to-end coverage for the nested sort selector — "order by the nested value where the
  * co-located discriminator = X" (see
- * {@code docs/2026-07-02_nested_sort_selector_design.md}).
+ * {@code docs/design-notes/2026-07-02_nested_sort_selector_design.md}).
  * <p>
  * Entities carry repeated qualified identifiers: {@code (identifierType, identifierValue,
  * identifierRank)} triples on one child doc each. The tests drive {@code luc:query} with the

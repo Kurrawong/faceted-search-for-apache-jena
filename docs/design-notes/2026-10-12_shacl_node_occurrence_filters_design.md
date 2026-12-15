@@ -148,7 +148,7 @@ and the entity can be found by walking back from the changed node. Two additions
 
 A change to `rdfs:subClassOf` is not tracked: it can alter which nodes satisfy `sh:class`
 anywhere in the data. Until the class-semantics plan adds that, such a change needs a
-reindex, which [03-configuration.md](03-configuration.md) states beside `sh:class`.
+reindex, which [03-configuration.md](../03-configuration.md) states beside `sh:class`.
 
 ## Fingerprint and `luc:config`
 
@@ -175,7 +175,7 @@ using steps and value constraints, before and after.
 | Steps evaluated from each kept node | `ShaclEntityBuilder`, and the bulk indexer if it evaluates occurrences separately |
 | Change tracking for filters and steps | `ShaclIndexMapping` predicate and occurrence lookups, `ShaclTextDocProducer` |
 | Fingerprint | The fingerprint serialisation |
-| Docs | [03-configuration.md](03-configuration.md): steps, filters, accepted constraints, `sh:class` semantics. [04-architecture.md](04-architecture.md) and [06-design-decisions.md](06-design-decisions.md): the jena-shacl dependency |
+| Docs | [03-configuration.md](../03-configuration.md): steps, filters, accepted constraints, `sh:class` semantics. [04-architecture.md](../04-architecture.md) and [06-design-decisions.md](../06-design-decisions.md): the jena-shacl dependency |
 
 ## Tests
 

@@ -10,8 +10,8 @@ status: "Built; replaces the /$/config endpoint, which is removed"
 as triples, through the dataset's ordinary query endpoint. A client uses it to find out
 which fields exist and what each supports without a copy of the configuration file.
 
-Reference documentation: [02-sparql-api.md](02-sparql-api.md#lucconfig) for the call and
-[03-configuration.md](03-configuration.md#textexposeconfig) for the `text:exposeConfig`
+Reference documentation: [02-sparql-api.md](../02-sparql-api.md#lucconfig) for the call and
+[03-configuration.md](../03-configuration.md#textexposeconfig) for the `text:exposeConfig`
 flag. This note records why it is built the way it is.
 
 ## Why a property function, and why the endpoint went

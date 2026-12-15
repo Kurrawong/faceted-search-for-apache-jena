@@ -61,7 +61,7 @@ occurrence filters, designed separately in
 | Match details | For any query string other than `*`, `computeFieldMatches` runs on every hit, whether or not the query uses `luc:match` | A second whole-document decode per hit, plus `Weight.matches` |
 | `luc:match` and `luc:nestedMatch` join | Each incoming `?hit` scans every cached hit for an equal ID | Quadratic: 400 comparisons for a page of 20, 9 × 10¹⁰ for 300,000 hits |
 | Which search a `?hit` belongs to | `findSearchExecution` returns the first `SearchExecution` in the context, and every search labels its hits `hit0`, `hit1`, … | With two `luc:query` calls in one query, `?hit` can resolve against the wrong search |
-| Negative `limit` | `parseLimit` keeps `-1`, then `ShaclTextQueryPF.exec` applies `args.limit > 0 ? args.limit : 10` | [02-sparql-api.md](02-sparql-api.md#paging) says negative means unlimited; the client gets 10 hits |
+| Negative `limit` | `parseLimit` keeps `-1`, then `ShaclTextQueryPF.exec` applies `args.limit > 0 ? args.limit : 10` | [02-sparql-api.md](../02-sparql-api.md#paging) says negative means unlimited; the client gets 10 hits |
 
 ## Part 1: the hit path, for every query
 
@@ -345,7 +345,7 @@ measured. The hit-ID map adds one entry per hit.
 | Doc value only for eligible stored fields | `ShaclTextIndexLucene.addFieldToDoc`, `addNodeFieldToDoc` |
 | Value reader | New class in `org.apache.jena.query.text`, used by `luc:match`, `luc:nestedMatch`, `luc:fields` |
 | `luc:fields` | New `TextFieldsPF`; `IndexVocab.pfFields`; registered in `TextQuery` |
-| Docs | [02-sparql-api.md](02-sparql-api.md): `luc:fields`, constant field slots, negative `limit`, binding only `?hit`. [03-configuration.md](03-configuration.md#field-properties): `idx:stored` as returnable, the storage rule. [04-architecture.md](04-architecture.md): held searcher, value reader. [README.md](README.md) row |
+| Docs | [02-sparql-api.md](../02-sparql-api.md): `luc:fields`, constant field slots, negative `limit`, binding only `?hit`. [03-configuration.md](../03-configuration.md#field-properties): `idx:stored` as returnable, the storage rule. [04-architecture.md](../04-architecture.md): held searcher, value reader. [README.md](../README.md) row |
 
 ## Tests
 

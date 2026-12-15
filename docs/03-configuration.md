@@ -118,8 +118,7 @@ index resource, as written in the file. That includes:
 
 - `text:directory` and `text:taxonomyDirectory`, with file paths;
 - the analyzers and all their settings, with any file paths in them;
-- the shapes, fields, occurrences, paths and hierarchies;
-- an `idx:externalSource` block, with its `idx:location` and delta locations.
+- the shapes, fields, occurrences, paths and hierarchies.
 
 `luc:config` does not return the dataset, services and endpoints that declare the index,
 or anything reachable only through `rdf:type`. The flag has no effect on the index on disk
@@ -392,7 +391,7 @@ sh:property [ idx:field field:entityIri ; idx:self true ] ;
 - A blank-node focus node gives no value, because blank-node labels change between loads.
   The field is absent from that document.
 - `idx:self false` is an error. Omit `idx:self` and give the occurrence a `sh:path`.
-- `idx:self` on a step or on an `idx:column` is an error.
+- `idx:self` on a step is an error.
 - A self occurrence adds no predicates to change tracking. Its value changes only when the
   entity or the join that reaches it changes, and the change listener tracks both.
 
@@ -696,15 +695,10 @@ are evaluated from each child node.
 
 | Property | Required | Effect |
 |---|---|---|
-| `idx:joinPath` | yes¹ | Path from the entity to the child nodes. A predicate, an inverse predicate, or a sequence of these. Alternative paths are an error |
-| `idx:externalSource` | yes¹ | The children come from a tabular file. See [External Content](#external-content-csvtsv) |
-| `idx:property` | yes² | A field occurrence or a step, evaluated from the child node. Repeatable |
+| `idx:joinPath` | yes | Path from the entity to the child nodes. A predicate, an inverse predicate, or a sequence of these. Alternative paths are an error |
+| `idx:property` | yes | A field occurrence or a step, evaluated from the child node. Repeatable |
 | `idx:nestedName` | see below | The block's scope name |
 | `idx:facetHierarchy` | no | A hierarchy whose levels are taken from the same child record |
-
-¹ Exactly one of `idx:joinPath` and `idx:externalSource`.
-² Required, at least one, in an `idx:joinPath` block. In an `idx:externalSource` block,
-the fields come from `idx:column` bindings, and `idx:property` is an error.
 
 The **scope name** identifies the block. It is written to every child document as
 `_nestedScope`. The query engine uses it to:
@@ -713,10 +707,7 @@ The **scope name** identifies the block. It is written to every child document a
 - find a child's field definitions when it returns `luc:nestedMatch` results;
 - restrict a nested sort to the right block.
 
-| Block | Scope name |
-|---|---|
-| `idx:joinPath` | Derived from the path. `idx:nestedName` is ignored |
-| `idx:externalSource` | `idx:nestedName`, required. Without it, loading the configuration fails |
+The scope name is derived from the `idx:joinPath`. `idx:nestedName` is ignored.
 
 The scope name is a label that no query names, because the query engine infers the scope
 from the field. Use a short, descriptive name. The name is stored in the index, so
@@ -886,219 +877,6 @@ declare a separate field, with its own name, fed by a root occurrence on
   its top level, or the children of a drill-down path.
 - A facet request on a field without `idx:facetable true` is an error.
 
-## External Content (CSV/TSV)
-
-An `idx:nested` block can take its children from a CSV or TSV file. Rows join to entities
-on the entity IRI. Use it for a large attribute set that has its authoritative copy
-elsewhere and is needed only for range filters, range facets and sorts. Applications read
-the values themselves from the authoritative copy.
-
-Design note: [2026-07-27_external_content_indexing_design.md](2026-07-27_external_content_indexing_design.md).
-
-### Configuration
-
-```turtle
-field:measuredProperty
-    idx:fieldName "measuredProperty" ;
-    idx:fieldType idx:KeywordField ;
-    idx:indexed   true ;
-    idx:facetable true ;
-    idx:stored    true .        # short label that rarely changes
-
-field:measuredValue
-    idx:fieldName "measuredValue" ;
-    idx:fieldType idx:DoubleField ;
-    idx:indexed   true ;        # range filters
-    idx:facetable true ;        # range facets
-    idx:sortable  true ;        # sorts
-    idx:stored    false .       # read values from the authoritative copy
-
-<#SampleShape>
-    sh:targetClass ex:Sample ;
-    sh:property [ idx:field field:sampleName ; sh:path ex:name ] ;
-
-    idx:nested [
-        idx:nestedName "measurement" ;
-        idx:externalSource [
-            idx:format        idx:CsvFile ;
-            idx:location      "/data/measurements.csv" ;
-            idx:subjectColumn "sample_iri" ;
-            idx:column [ idx:columnName "property" ; idx:field field:measuredProperty ] ;
-            idx:column [ idx:columnName "value" ;    idx:field field:measuredValue ] ;
-        ] ;
-    ] .
-```
-
-A field bound by `idx:column` takes its values from the column. An `idx:column` with
-`sh:path` or `idx:self` is an error. A field is external because a column binds it; there
-is no separate flag.
-
-`idx:nestedName` is required in an external block. See [Block properties](#block-properties).
-
-### Source properties
-
-| Property | Required | Default | Effect |
-|---|---|---|---|
-| `idx:format` | yes | — | `idx:CsvFile` or `idx:TsvFile` |
-| `idx:location` | yes | — | A path, or a glob such as `/data/meas-*.csv`. Glob matches are read in filename order |
-| `idx:subjectColumn` | yes¹ | — | Header name of the column that holds the entity IRI, or the key that `idx:subjectPrefix` extends |
-| `idx:subjectColumnIndex` | yes¹ | — | Zero-based index of the subject column |
-| `idx:subjectPrefix` | no | none | String put in front of each subject value. No other transformation |
-| `idx:delimiter` | no | by format | Delimiter, exactly one character |
-| `idx:headerless` | no | `false` | The file has no header row. Columns are then bound with `idx:columnIndex` |
-| `idx:onError` | no | `"skip"` | `"skip"` counts and skips a bad row. `"fail"` stops the build |
-| `idx:column` | yes | — | One column binding: exactly one of `idx:columnName` or `idx:columnIndex`, plus `idx:field`. Repeatable |
-| `idx:delta` | no | none | A delta file, or an RDF list of delta files. See [Deltas](#deltas) |
-| `idx:opColumn` | no | `"op"` | Column in a delta file that holds `ADD` or `DELETE` |
-
-¹ `idx:subjectColumn` when the file has a header; `idx:subjectColumnIndex` when
-`idx:headerless true`.
-
-These are errors when the configuration loads:
-
-- no `idx:column`;
-- a column bound by name in a headerless source, or by index in a source with a header;
-- one field bound to more than one column of a source;
-- a column bound to a `TEMPORAL` or `LATLON` field. A cell has no place for the literal
-  metadata or WKT these types need. Columns accept `TEXT`, `KEYWORD`, `INT`, `LONG` and
-  `DOUBLE`.
-
-### Input shape
-
-One row per measurement, joined on the entity IRI:
-
-```
-sample_iri,property,value
-https://ex.org/sample/A1,Au,12.4
-https://ex.org/sample/A1,Cu,0.7
-https://ex.org/sample/A2,Au,0.3
-```
-
-Each row becomes one child document. Two fields cover any number of measured properties,
-and a new property in the file needs no configuration change.
-
-### Wide children — one row is one event
-
-All bound columns of a row go into the same child document. There is no limit on the
-number of columns. With four columns, the child is a whole measurement event:
-
-```turtle
-idx:column [ idx:columnName "depth_from" ; idx:field field:depthFrom ] ;
-idx:column [ idx:columnName "depth_to" ;   idx:field field:depthTo ] ;
-idx:column [ idx:columnName "analyte" ;    idx:field field:analyte ] ;
-idx:column [ idx:columnName "value" ;      idx:field field:value ] ;
-```
-
-```
-hole_iri,depth_from,depth_to,analyte,value
-https://ex.org/hole/A1,0,10,Au,12.4
-https://ex.org/hole/A1,0,10,Cu,0.7
-https://ex.org/hole/A1,10,20,Au,0.5
-```
-
-All AND-ed clauses on these four fields must match the same child:
-
-```json
-{"op":"and","args":[
-  {"op":"=", "args":[{"property":"urn:jena:lucene:field#analyte"},"Au"]},
-  {"op":">=","args":[{"property":"urn:jena:lucene:field#value"},1.0]},
-  {"op":">=","args":[{"property":"urn:jena:lucene:field#depthFrom"},0]},
-  {"op":"<=","args":[{"property":"urn:jena:lucene:field#depthTo"},10]}
-]}
-```
-
-This filter finds Au above 1 g/t in the 0–10 m interval of one row. A hole with a Cu
-result at 0–10 m and a separate interval from 10 m does not match
-`analyte = "Cu" AND depthFrom >= 10`, because no single row satisfies both.
-
-The row is the unit of correlation. Two analytes are two rows, so
-`analyte = "Au" AND analyte = "Cu"` matches nothing as a same-child query. To ask for Au
-and Cu in the same interval, each row must have one column per analyte.
-
-Every bound column must have a value in every row. A row with an empty bound cell is
-dropped. The more columns a source binds, the more rows this can drop.
-
-### Sort order
-
-No configuration is needed. The build must write all of an entity's children together,
-because Lucene has no partial document update. It therefore sorts the rows by subject
-itself:
-
-- Rows are read into a buffer and sorted by subject.
-- When the rows do not fit in the buffer, sorted runs are written to temporary files and
-  merged. An input that fits in the buffer uses no disk.
-- Memory use depends on the buffer size only, so the input can be of any size, in any
-  order.
-- The sort is stable: rows with the same subject keep their input order. This matters
-  because duplicate `(subject, property)` rows are valid.
-
-The system property `jena.text.external.sortBufferRows` (default 200,000) sets the number
-of rows held in memory before a run is written to disk. Lower it on hosts with little
-memory.
-
-### Deltas
-
-A delta file holds only the changed rows. The build applies it over the base file, so the
-indexer still receives the complete child set of each entity.
-
-```turtle
-idx:delta ( "data/2026-07-a.csv" "data/2026-07-b.csv" ) ;   # applied in this order
-idx:opColumn "op" ;                                          # default
-```
-
-A delta file has the same columns as the base file, plus the operation column:
-
-```
-op,borehole,analyte,grade,units,below_detection
-DELETE,http://ex.org/bh-1,Ag,44.9,ppm,f
-ADD,http://ex.org/bh-1,Ag,51.3,ppm,f
-DELETE,http://ex.org/bh-2,Mn,,,
-```
-
-| Case | Behaviour |
-|---|---|
-| `DELETE` | Removes the rows that match every cell it fills in. An empty cell matches any value: the third row above removes every Mn measurement of `bh-2` |
-| Numeric cells | Compared by value: `0.70` deletes `0.7` |
-| `ADD` | Appends a row. Duplicate rows for one property are valid, so there is no key to update. To replace a row, `DELETE` it and `ADD` the new one |
-| Order | Within one subject, deletes apply before adds, so row order in the file does not change the result |
-| A `DELETE` that matches nothing | Counted and logged. Deltas can be replayed and can overlap |
-
-Constraints:
-
-- A delta file must have a header row, because the operation column is bound by name. A
-  delta on a headerless source is an error.
-- Neither the base file nor the delta needs any order. See [Sort order](#sort-order).
-- Give several deltas as one RDF list. They apply in list order. Repeated `idx:delta`
-  statements are an error, because RDF does not order them.
-
-A delta build is a full rebuild. Deltas remove the need to merge the base file and the
-deltas into a new file first.
-
-### Rules and limits
-
-- **Bulk build only.** Only `ShaclBulkIndexer` writes external children. The change
-  listener ignores a live change to an entity of a shape with `idx:externalSource` and logs
-  a warning, because a rebuild from the graph alone would remove the entity's children.
-  The entity's document is then out of date until the bulk indexer runs again.
-- **Rows add children to existing entities only.** A row whose subject matches no entity
-  is counted and dropped. The build always logs the matched and unmatched counts and the
-  match rate. A wrong `idx:subjectPrefix` shows as a match rate near zero. There is no
-  threshold setting; correct the data or the prefix.
-- **An entity with no rows is still indexed**, with its graph fields and no children.
-- **A row with an empty or unparseable bound cell is dropped whole.** The build does not
-  convert it to `0` or write a partly filled child.
-- **No transformations.** The build does not convert units, read detection-limit markers
-  such as `<0.5`, interpret null markers, or compute columns. A cell parses as its field's
-  type, or it is an error. Do this work in the process that produces the file.
-- **`idx:stored false` removes only the returned value.** Filters, range facets and sorts
-  still work, and `luc:match` returns nothing for the field. The index is still a
-  snapshot, so filters can be out of date until the next rebuild. Rebuild each time the
-  source publishes a new release.
-- **Same-child matching is per row.** Clauses that two different rows satisfy are two
-  block joins AND-ed at the entity. "Au above 0.5 AND Cu above 100" matches when each
-  clause matches some row of the entity. See
-  [Wide children](#wide-children--one-row-is-one-event).
-
 ## Multiple Indexes
 
 Use several indexes when the data sets need different:
@@ -1168,7 +946,7 @@ Properties the assembler reads:
 
 | Term | Goes on | Section |
 |---|---|---|
-| `idx:field` | occurrence, `idx:column` | [Occurrence properties](#occurrence-properties) |
+| `idx:field` | occurrence | [Occurrence properties](#occurrence-properties) |
 | `idx:self` | occurrence | [Indexing the focus node](#indexing-the-focus-node) |
 | `idx:periodStart` `idx:periodEnd` | `PeriodField` occurrence | [Periods](#periods) |
 | `idx:fieldName` `idx:fieldType` | field | [Field Properties](#field-properties) |
@@ -1180,9 +958,6 @@ Properties the assembler reads:
 | `idx:levels` | hierarchy resource | [Facet hierarchies](#facet-hierarchies) |
 | `idx:nested` | shape | [Nested Child Records](#nested-child-records) |
 | `idx:joinPath` `idx:nestedName` `idx:property` | `idx:nested` | [Block properties](#block-properties) |
-| `idx:externalSource` | `idx:nested` | [External Content](#external-content-csvtsv) |
-| `idx:format` `idx:location` `idx:subjectColumn` `idx:subjectColumnIndex` `idx:subjectPrefix` `idx:delimiter` `idx:headerless` `idx:onError` `idx:column` `idx:delta` `idx:opColumn` | `idx:externalSource` | [Source properties](#source-properties) |
-| `idx:columnName` `idx:columnIndex` | `idx:column` | [Source properties](#source-properties) |
 
 Resources used as values:
 
