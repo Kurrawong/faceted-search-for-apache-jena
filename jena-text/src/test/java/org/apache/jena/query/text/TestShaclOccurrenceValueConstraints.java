@@ -38,7 +38,7 @@ import org.junit.jupiter.params.provider.ValueSource;
  * evaluated by jena-shacl as a node shape applied to each value node. Constraints that
  * describe the set of values rather than one value are rejected at configuration time.
  * <p>
- * Design: {@code docs/2026-10-12_shacl_node_occurrence_filters_design.md}.
+ * Design: {@code docs/design-notes/2026-10-12_shacl_node_occurrence_filters_design.md}.
  */
 public class TestShaclOccurrenceValueConstraints {
 

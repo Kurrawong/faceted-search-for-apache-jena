@@ -710,5 +710,5 @@ true:
 Not implemented. Graph scoping is planned as a CQL filter on a reserved multi-valued
 `KEYWORD` field, `urn:jena:lucene:field#sourceGraph`, holding every graph read while
 indexing the entity's document. The signatures above stay as they are. Design:
-[graph filtering target model](2026-04-08-graph-filtering-target-model.md) and
-[source graph indexing](2026-07-31_source_graph_indexing_design.md).
+[graph filtering target model](design-notes/2026-04-08-graph-filtering-target-model.md) and
+[source graph indexing](design-notes/2026-07-31_source_graph_indexing_design.md).

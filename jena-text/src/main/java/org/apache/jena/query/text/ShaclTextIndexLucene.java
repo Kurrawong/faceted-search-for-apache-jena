@@ -3406,7 +3406,7 @@ public class ShaclTextIndexLucene extends TextIndexLucene {
      * times slower when the base query matched many documents: it then walks every base
      * hit and every posting of every dimension one document at a time, where the separate
      * searches use Lucene's bitset conjunctions. See
-     * docs/2026-11-13_luc_facet_sideways_counts_design.md. {@link #SAME_THREAD} runs those
+     * docs/design-notes/2026-11-13_luc_facet_sideways_counts_design.md. {@link #SAME_THREAD} runs those
      * searches one after another on the calling thread, as the rest of a SPARQL query runs.
      *
      * @param base       the base query, already restricted to parent documents

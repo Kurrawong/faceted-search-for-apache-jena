@@ -368,6 +368,4 @@ mitigate rather than solve it. And Postgres has no facet engine at all; you hand
 
 ## Related
 
-- [2026-07-27_external_content_indexing_design.md](2026-07-27_external_content_indexing_design.md)
-  — the external row source machinery a vector sidecar would reuse
-- [04-architecture.md](04-architecture.md) — entity-per-document model
+- [04-architecture.md](../04-architecture.md) — entity-per-document model

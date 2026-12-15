@@ -336,20 +336,13 @@ it. Correlation applies to `=`, ranges, `in`, `between`, `like` and `text_query`
 Every level of an `idx:facetHierarchy` in a nested block must be bound by an
 `idx:property` in the same block. The index fails to load otherwise.
 
-For millions of observations that are not in the graph, use `idx:externalSource`. Each
-CSV row becomes one child document, with the same correlation. See
-[External Content](03-configuration.md#external-content-csvtsv).
-
 `luc:nestedMatch` returns stored child fields only. It does not return a child record that
-has no stored fields. For children from the graph, read their values from the graph. For
-children from an `idx:externalSource`, store the fields, because there are no triples to
-read.
+has no stored fields. Read the values of such a child from the graph.
 
 Do not use a nested block for a single field. Use a multi-valued field.
 
 *[TestNestedJoinPathSupport](../jena-text/src/test/java/org/apache/jena/query/text/TestNestedJoinPathSupport.java), [TestCorrelatedNestedAttribution](../jena-text/src/test/java/org/apache/jena/query/text/TestCorrelatedNestedAttribution.java), [TestNestedHierarchicalFacets](../jena-text/src/test/java/org/apache/jena/query/text/TestNestedHierarchicalFacets.java),
-[TestNestedMatchProjection](../jena-text/src/test/java/org/apache/jena/query/text/TestNestedMatchProjection.java), [TestNestedSortSelector](../jena-text/src/test/java/org/apache/jena/query/text/TestNestedSortSelector.java), [TestExternalContentIndexing](../jena-text/src/test/java/org/apache/jena/query/text/TestExternalContentIndexing.java),
-[TestDownholeMeasurementCsv](../jena-text/src/test/java/org/apache/jena/query/text/TestDownholeMeasurementCsv.java)*
+[TestNestedMatchProjection](../jena-text/src/test/java/org/apache/jena/query/text/TestNestedMatchProjection.java), [TestNestedSortSelector](../jena-text/src/test/java/org/apache/jena/query/text/TestNestedSortSelector.java)*
 
 ## Geometry
 

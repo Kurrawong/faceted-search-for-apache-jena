@@ -11,7 +11,7 @@ each selected facet without its own selection, and every other facet under the f
 filter. An optional eighth argument, `"drilldown"`, counts every facet under the full
 filter, as `luc:facet` did before. The counts come from Lucene's `DrillSideways`, which runs
 one search for the full filter and one per selected facet. The reference for callers is
-[SPARQL API: count modes](02-sparql-api.md#count-modes); this page records the decisions
+[SPARQL API: count modes](../02-sparql-api.md#count-modes); this page records the decisions
 behind it and the measurements.
 
 Claims about earlier behaviour were checked against `ff965709ac`.
@@ -151,7 +151,7 @@ record. `DrillSideways` ANDs each dimension's query with the base query as a sep
 query, so a nested clause made a dimension would be lifted to the parent on its own and
 could match a different child from the scope's other clauses.
 
-Both are recorded as future work in [07-future-work.md](07-future-work.md).
+Both are recorded as future work in [07-future-work.md](../07-future-work.md).
 
 ## luc:query in the same SPARQL query
 
@@ -174,7 +174,7 @@ benchmark checks this before timing.
 ### Measurements
 
 `BenchLucQuery` over the synthetic index of 500,000 entities described in
-[05-testing.md](05-testing.md), on a 12-core x86-64 machine limited to 10 cores, JDK 25.
+[05-testing.md](../05-testing.md), on a 12-core x86-64 machine limited to 10 cores, JDK 25.
 Times are medians in milliseconds per SPARQL query. Two forms:
 
 - **Selective**: category in 3 of 30 values, region in 2 of 8, status `active` (3 in 5

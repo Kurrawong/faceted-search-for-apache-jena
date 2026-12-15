@@ -21,7 +21,8 @@ These pages describe the SHACL entity-per-document index in `jena-text`: the
 
 ## Design notes
 
-Files named `2026-*.md` are design notes. Each one records the design at its date. Where a
+The files in [design-notes/](design-notes/) record each design at its date. Older reviews
+and plans are in [design-notes/archive/](design-notes/archive/). Where a
 design note and a numbered page disagree, the numbered page describes the current
 behaviour.
 
@@ -29,17 +30,16 @@ Design notes for built features:
 
 | Feature | Design |
 |---|---|
-| `luc:facet` sideways counts | [2026-11-13_luc_facet_sideways_counts_design.md](2026-11-13_luc_facet_sideways_counts_design.md) |
-| `luc:config` | [2026-10-09_luc_config_property_function_plan.md](2026-10-09_luc_config_property_function_plan.md) |
-| `luc:fields` and the values `luc:query` reads per hit | [2026-10-12_luc_query_field_projection_design.md](2026-10-12_luc_query_field_projection_design.md) |
-| `sh:node` occurrence filters | [2026-10-12_shacl_node_occurrence_filters_design.md](2026-10-12_shacl_node_occurrence_filters_design.md) |
+| `luc:facet` sideways counts | [2026-11-13_luc_facet_sideways_counts_design.md](design-notes/2026-11-13_luc_facet_sideways_counts_design.md) |
+| `luc:config` | [2026-10-09_luc_config_property_function_plan.md](design-notes/2026-10-09_luc_config_property_function_plan.md) |
+| `luc:fields` and the values `luc:query` reads per hit | [2026-10-12_luc_query_field_projection_design.md](design-notes/2026-10-12_luc_query_field_projection_design.md) |
+| `sh:node` occurrence filters | [2026-10-12_shacl_node_occurrence_filters_design.md](design-notes/2026-10-12_shacl_node_occurrence_filters_design.md) |
 
 ## Designs for features that are not built
 
 | Feature | Design |
 |---|---|
-| Graph filters with the reserved field `urn:jena:lucene:field#sourceGraph` | [2026-04-08-graph-filtering-target-model.md](2026-04-08-graph-filtering-target-model.md), [2026-07-31_source_graph_indexing_design.md](2026-07-31_source_graph_indexing_design.md) |
-| NDJSON deltas for `idx:externalSource` over HTTP | [2026-07-30_external_delta_endpoint_design.md](2026-07-30_external_delta_endpoint_design.md) |
-| Dense vector fields with filtered KNN search | [2026-08-05_vector_search_and_embeddings_design.md](2026-08-05_vector_search_and_embeddings_design.md) |
-| `sh:targetClass` and `sh:class` matching subclass instances | [2026-10-09_shacl_class_semantics_and_jena_shacl_reuse.md](2026-10-09_shacl_class_semantics_and_jena_shacl_reuse.md) |
+| Graph filters with the reserved field `urn:jena:lucene:field#sourceGraph` | [2026-04-08-graph-filtering-target-model.md](design-notes/2026-04-08-graph-filtering-target-model.md), [2026-07-31_source_graph_indexing_design.md](design-notes/2026-07-31_source_graph_indexing_design.md) |
+| Dense vector fields with filtered KNN search | [2026-08-05_vector_search_and_embeddings_design.md](design-notes/2026-08-05_vector_search_and_embeddings_design.md) |
+| `sh:targetClass` and `sh:class` matching subclass instances | [2026-10-09_shacl_class_semantics_and_jena_shacl_reuse.md](design-notes/2026-10-09_shacl_class_semantics_and_jena_shacl_reuse.md) |
 | Highlighted snippets in `luc:query` | None |
