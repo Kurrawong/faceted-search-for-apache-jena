@@ -31,7 +31,8 @@ The image starts Fuseki with `--config /config.ttl`. The configuration names its
 `<books.ttl>`, which resolves against the location of `config.ttl`, so the data is
 mounted beside it at `/books.ttl`. The index is in memory and is built at each start.
 
-`latest` follows the default branch. To pin a version, use a `sha-<commit>` tag. For data
+`latest` follows the default branch. To pin a release, use its version tag, such as `0.1.0`.
+To pin a commit, use a `sha-<commit>` tag. For data
 on disk, load it with the loader image and mount the database into the runtime image. See
 [build-files/docker/README.md](../build-files/docker/README.md).
 

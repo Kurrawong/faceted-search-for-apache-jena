@@ -31,6 +31,8 @@ CI publishes each image as:
 | Tag | Mutability |
 |-----|-----------|
 | `sha-<short>` | immutable, one per commit — pin to this |
+| `0.1.0` | immutable, one per release tag `v0.1.0` |
+| `0.1` | floating, newest `0.1.x` release |
 | `latest` | floating, default branch only |
 
 The Jena version is **not** in the tag. This fork tracks `apache/jena@main`, so the pom
