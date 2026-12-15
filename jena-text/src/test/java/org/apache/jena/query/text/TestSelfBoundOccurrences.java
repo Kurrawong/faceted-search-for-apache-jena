@@ -69,7 +69,7 @@ import org.junit.Test;
  * hierarchy stays pairwise correct where a cartesian product over entity-level values
  * would invent combinations.
  * <p>
- * Design note: {@code docs/2026-08-03_correlated_hierarchy_over_root_fields.md}.
+ * Design note: {@code docs/design-notes/2026-08-03_correlated_hierarchy_over_root_fields.md}.
  */
 public class TestSelfBoundOccurrences {
 

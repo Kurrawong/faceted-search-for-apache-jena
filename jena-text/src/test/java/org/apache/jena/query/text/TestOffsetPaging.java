@@ -289,7 +289,7 @@ public class TestOffsetPaging {
      * {@code ?graph}, which never bound a value — a SHACL document is assembled from a union
      * view over every graph, so a hit has no single source graph. It was removed rather than
      * left as a hole that pushed ?rank out of position; graph provenance belongs in a
-     * doc-level field instead (docs/2026-04-08-graph-filtering-target-model.md).
+     * doc-level field instead (docs/design-notes/2026-04-08-graph-filtering-target-model.md).
      * <p>
      * The sixth element is now {@code ?cursor}, allowed only with the eighth argument that
      * pages by cursor. A query written for the old slot predates that argument, so it still

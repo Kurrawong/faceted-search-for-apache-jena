@@ -84,7 +84,7 @@ import org.slf4j.LoggerFactory;
  * There is deliberately no {@code ?graph} slot. A SHACL-mode document is built from a union
  * view over every graph, so an entity's indexed values may come from several graphs at once
  * and no single source graph exists to bind. Graph provenance is instead a doc-level field —
- * see {@code docs/2026-04-08-graph-filtering-target-model.md}.
+ * see {@code docs/design-notes/2026-04-08-graph-filtering-target-model.md}.
  * <p>
  * {@code ?hit} is a query-scoped blank node identifier for joining with {@code luc:match}
  * and {@code luc:nestedMatch}. The entity IRI is read from the index only when the subject

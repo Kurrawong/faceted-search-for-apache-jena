@@ -63,7 +63,6 @@ The literal's datatype selects the parser:
 | `geo:geoJSONLiteral` | Parsed as GeoJSON. A value that does not start with `{` is a data error and is not indexed |
 | `geo:gmlLiteral` | Not indexed. The log says that GML is not supported |
 | Any other datatype, such as `xsd:string` | Parsed as GeoJSON if it starts with `{`, otherwise as WKT. A warning is logged once per field |
-| None (an `idx:externalSource` column) | Parsed as GeoJSON if it starts with `{`, otherwise as WKT. No warning |
 
 The warning for other datatypes exists because GeoSPARQL `geof:` functions return unbound
 for a geometry without `geo:wktLiteral` or `geo:geoJSONLiteral`. An unbound value in a

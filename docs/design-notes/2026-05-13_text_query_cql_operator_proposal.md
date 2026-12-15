@@ -32,7 +32,7 @@ The current compiler path for CQL `=` on `TEXT` fields is not analyzer-aware.
 
 Code:
 
-- [CqlToLuceneCompiler.java](../jena-text/src/main/java/org/apache/jena/query/text/cql/CqlToLuceneCompiler.java)
+- [CqlToLuceneCompiler.java](../../jena-text/src/main/java/org/apache/jena/query/text/cql/CqlToLuceneCompiler.java)
 
 Current behavior:
 

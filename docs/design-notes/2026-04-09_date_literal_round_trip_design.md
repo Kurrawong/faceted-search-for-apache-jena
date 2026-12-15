@@ -6,7 +6,7 @@ Date: 2026-04-09
 is no longer read, and the index keeps no datatype or language tag; returned values are
 typed from their field and the original literal is read from the graph. The temporal field
 type and its epoch companion field, described below, remain. See
-[03-configuration.md](03-configuration.md#where-values-are-kept).
+[03-configuration.md](../03-configuration.md#where-values-are-kept).
 
 ## Context
 

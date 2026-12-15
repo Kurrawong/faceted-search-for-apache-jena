@@ -41,7 +41,7 @@ in `TS_Text`, so they do not run.
 
 The tables list the main SHACL-mode test classes by area. `TS_Text.java` is the complete
 list. Classes are in `jena-text/src/test/java/org/apache/jena/query/text/`, or in its
-`assembler` or `external` subpackage where the table says so.
+`assembler` subpackage where the table says so.
 
 ### Facets and the luc:query hit path
 
@@ -104,14 +104,6 @@ list. Classes are in `jena-text/src/test/java/org/apache/jena/query/text/`, or i
 |-------|---------------|
 | `TestSortSpec` | Sort JSON parsing, nested sort selectors and their errors, missing-value placement, Lucene sort construction, `MIN`/`MAX` selectors for multi-valued fields, rank-ordered scores under a sort, an error on sorting a text field |
 | `TestCursorPaging` | The entity IRI sort key: ties in IRI order, before and after re-insertion, ascending and descending, code point order where Jena's `ORDER BY` differs, and an error on an index without the IRI doc value. Unknown, unsortable, `TEXT` and facetable-only numeric sort fields; a failed search raising. Cursor walks over a normalized keyword, a multi-valued numeric, an explicit IRI key and relevance order; ending a walk on `?totalHits` and on looking ahead one hit; continuing from the last hit shown; a cursor surviving re-insertion of every entity; `offset` with a cursor; the empty eighth argument; a cursor used with another query or another sort, or malformed, truncated or extended; the marker each client-facing error starts with; `?cursor` as the sixth subject element without an eighth argument, with an empty one, and as a constant; a seventh element; the token round trip and its checks |
-
-### External content
-
-| Class | What it covers |
-|-------|---------------|
-| `external.TestCsvRowSource` | CSV and TSV reading: binding by header and by position, `idx:subjectPrefix`, glob expansion in filename order, empty cell read as null, rows with a blank subject skipped, rows emitted in file order without an order check, repeated subjects emitted unchanged, and the config errors on open: missing file, glob matching nothing, missing subject or bound column |
-| `assembler.TestExternalSourceAssembler` | Turtle config: narrow source, optional properties, headerless positional binding, bound fields as profile fields, hierarchies over external fields, deltas, and the validation rules: `idx:joinPath` or `idx:externalSource` but not both, required `idx:nestedName`, no `sh:path` on a bound column, exactly one of `idx:columnName` and `idx:columnIndex`, unknown format, unsupported field type, required location and subject column |
-| `TestExternalContentIndexing` | End to end: rows become children of the matching entity; entities with no rows are still indexed; unmatched rows are counted and dropped; same-child `=` with a range; AND across two properties is entity-level; sort by an external value; `idx:subjectPrefix`; a wrong join key giving a zero match rate in the counters; buffering of an unsorted source; empty and unparseable cells; `idx:onError "fail"`; hierarchical facets over external children; a live graph change keeping external children; deltas. Wide children (depth from, depth to, analyte, value on one child): all columns correlate, a Cu child and a deep child on the same hole do not satisfy one AND, two analytes in one interval are not one child |
 
 ### sh:node steps and value constraints
 
@@ -220,8 +212,6 @@ listener, and `parentDoc`, `childDocs` and `renderAll` read the written document
   values, lower bound inclusive, upper bound exclusive except on an open end.
 - The 15 CQL2 temporal operators on `TEMPORAL` fields, at root and in `idx:nested`.
 - Multi-valued numeric sort: `MIN` for ascending, `MAX` for descending.
-- External CSV and TSV content: the IRI join, the match counters, the order check, and
-  the boundary between same-child and entity-level correlation.
 
 ### Not covered
 

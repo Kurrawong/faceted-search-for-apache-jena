@@ -65,7 +65,7 @@ On the benchmark index, the one pass was four times faster when few entities mat
 base query and the selections were broad (3.27 ms against 12.9 ms). It was up to 2.3
 times slower when many entities matched. A choice per query, from Lucene's cost
 estimates, would keep the gain and avoid the loss. See
-[2026-11-13_luc_facet_sideways_counts_design.md](2026-11-13_luc_facet_sideways_counts_design.md).
+[2026-11-13_luc_facet_sideways_counts_design.md](design-notes/2026-11-13_luc_facet_sideways_counts_design.md).
 
 ### Hierarchy enhancements
 
