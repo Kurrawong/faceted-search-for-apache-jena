@@ -11,7 +11,7 @@ field of that document.
 
 ## Quick start with Docker
 
-Prerequisite: Docker. The image `ghcr.io/kurrawong/fuseki-lucene-shacl` is Fuseki with
+Prerequisite: Docker. The image `ghcr.io/kurrawong/faceted-search-for-apache-jena` is Fuseki with
 this index. It holds no data and no configuration.
 
 1. Save `books.ttl` and `config.ttl` from [step 2](#2-write-the-data) and
@@ -22,7 +22,7 @@ this index. It holds no data and no configuration.
    docker run --rm -p 3030:3030 \
      -v "$PWD/config.ttl:/config.ttl:ro" \
      -v "$PWD/books.ttl:/books.ttl:ro" \
-     ghcr.io/kurrawong/fuseki-lucene-shacl:latest
+     ghcr.io/kurrawong/faceted-search-for-apache-jena:latest
    ```
 
 3. Run the query in [step 5](#5-run-a-query).

@@ -31,8 +31,8 @@ repo to its new home:
 
 | Image | Dockerfile target |
 |-------|-------------------|
-| `ghcr.io/kurrawong/fuseki-lucene-shacl` | `runtime` |
-| `ghcr.io/kurrawong/fuseki-lucene-shacl-loader` | `loader` |
+| `ghcr.io/kurrawong/faceted-search-for-apache-jena` | `runtime` |
+| `ghcr.io/kurrawong/faceted-search-for-apache-jena-loader` | `loader` |
 
 The owner is written as the **lowercase literal `kurrawong`**, not
 `${{ github.repository_owner }}`. That expression preserves the owner's casing —
@@ -62,7 +62,7 @@ It is now recorded as `org.opencontainers.image.version` instead.
 
 Provenance lives in OCI labels, applied in CI by `docker/metadata-action`:
 `org.opencontainers.image.revision` (full SHA), `.version` (upstream Jena), `.created`,
-`.source`. So `docker inspect ghcr.io/kurrawong/fuseki-lucene-shacl:latest` answers "which
+`.source`. So `docker inspect ghcr.io/kurrawong/faceted-search-for-apache-jena:latest` answers "which
 commit, which Jena" without that being encoded in a tag. The Dockerfile deliberately
 carries **no** `LABEL` line — a hardcoded one went stale when the repo moved.
 

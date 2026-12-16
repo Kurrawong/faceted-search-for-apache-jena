@@ -55,8 +55,13 @@ env:
   ## Docker repository names must be lowercase, so buildx rejected the tag
   ## before reaching the registry and every push since the repo moved failed
   ## with: invalid tag "ghcr.io/Kurrawong/...": repository name must be lowercase
-  FUSEKI_IMAGE: ghcr.io/kurrawong/fuseki-lucene-shacl
-  LOADER_IMAGE: ghcr.io/kurrawong/fuseki-lucene-shacl-loader
+  FUSEKI_IMAGE: ghcr.io/kurrawong/faceted-search-for-apache-jena
+  LOADER_IMAGE: ghcr.io/kurrawong/faceted-search-for-apache-jena-loader
+  ## Names used before the first release. CI pushes every tag to these as well,
+  ## so that existing deployments keep pulling. Remove them after the
+  ## transition period that the Docker README announces.
+  LEGACY_FUSEKI_IMAGE: ghcr.io/kurrawong/fuseki-lucene-shacl
+  LEGACY_LOADER_IMAGE: ghcr.io/kurrawong/fuseki-lucene-shacl-loader
 
 jobs:
   build-and-push:
@@ -111,7 +116,9 @@ jobs:
         id: meta-runtime
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.FUSEKI_IMAGE }}
+          images: |
+            ${{ env.FUSEKI_IMAGE }}
+            ${{ env.LEGACY_FUSEKI_IMAGE }}
           tags: |
             type=sha
             type=semver,pattern={{version}}
@@ -124,7 +131,9 @@ jobs:
         id: meta-loader
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.LOADER_IMAGE }}
+          images: |
+            ${{ env.LOADER_IMAGE }}
+            ${{ env.LEGACY_LOADER_IMAGE }}
           tags: |
             type=sha
             type=semver,pattern={{version}}
@@ -139,9 +148,9 @@ jobs:
       # than once per image. The builder is pinned to linux/amd64, so the
       # multi-arch push steps reuse it too.
 
-      # ─── fuseki-lucene-shacl: build amd64 (load), scan, push multi-arch on main ───────
+      # ─── faceted-search-for-apache-jena: build amd64 (load), scan, push multi-arch on main ───────
 
-      - name: Build fuseki-lucene-shacl (amd64, load for scan)
+      - name: Build faceted-search-for-apache-jena (amd64, load for scan)
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -149,26 +158,26 @@ jobs:
           target: runtime
           platforms: linux/amd64
           load: true
-          tags: fuseki-lucene-shacl:scan
+          tags: faceted-search-for-apache-jena:scan
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       ## Runs the Docker quick start of docs/01-user-guide.md against the image
       ## just built: its books.ttl and config.ttl, its query and its update.
-      - name: Smoke-test fuseki-lucene-shacl with the user guide quick start
-        run: sh build-files/docker/test/test-runtime-quickstart.sh fuseki-lucene-shacl:scan
+      - name: Smoke-test faceted-search-for-apache-jena with the user guide quick start
+        run: sh build-files/docker/test/test-runtime-quickstart.sh faceted-search-for-apache-jena:scan
 
-      - name: Scan fuseki-lucene-shacl (HIGH, CRITICAL)
+      - name: Scan faceted-search-for-apache-jena (HIGH, CRITICAL)
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: fuseki-lucene-shacl:scan
+          image-ref: faceted-search-for-apache-jena:scan
           format: table
           severity: HIGH,CRITICAL
           scanners: vuln
           exit-code: '1'
           ignore-unfixed: false
 
-      - name: Push fuseki-lucene-shacl (multi-arch)
+      - name: Push faceted-search-for-apache-jena (multi-arch)
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: docker/build-push-action@v7
         with:
@@ -183,9 +192,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # ─── fuseki-lucene-shacl-loader: build amd64 (load), smoke-test, scan, push multi-arch ──
+      # ─── faceted-search-for-apache-jena-loader: build amd64 (load), smoke-test, scan, push multi-arch ──
 
-      - name: Build fuseki-lucene-shacl-loader (amd64, load for scan)
+      - name: Build faceted-search-for-apache-jena-loader (amd64, load for scan)
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -193,11 +202,11 @@ jobs:
           target: loader
           platforms: linux/amd64
           load: true
-          tags: fuseki-lucene-shacl-loader:scan
+          tags: faceted-search-for-apache-jena-loader:scan
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Smoke-test fuseki-lucene-shacl-loader with tdb2.xloader
+      - name: Smoke-test faceted-search-for-apache-jena-loader with tdb2.xloader
         run: |
           mkdir -p "$RUNNER_TEMP/xloader-db" "$RUNNER_TEMP/xloader-tmp"
           docker run --rm \
@@ -207,7 +216,7 @@ jobs:
             -v "$PWD/build-files/docker/test-xloader/data:/rdf:ro" \
             -v "$RUNNER_TEMP/xloader-db:/data/DB" \
             -v "$RUNNER_TEMP/xloader-tmp:/tmp" \
-            fuseki-lucene-shacl-loader:scan
+            faceted-search-for-apache-jena-loader:scan
 
       - name: Verify xloader smoke-test dataset
         run: |
@@ -216,22 +225,22 @@ jobs:
           } | docker run --rm -i \
                 -v "$RUNNER_TEMP/xloader-db:/data/DB" \
                 --entrypoint java \
-                fuseki-lucene-shacl-loader:scan \
+                faceted-search-for-apache-jena-loader:scan \
                 -cp /fuseki/jena-fuseki-server.jar tdb2.tdbquery --loc /data/DB/ds --query=- --results=csv)"
           echo "$actual"
           test "$(printf '%s' "$actual" | tail -n 1 | tr -d '\r')" = "4"
 
-      - name: Scan fuseki-lucene-shacl-loader (HIGH, CRITICAL)
+      - name: Scan faceted-search-for-apache-jena-loader (HIGH, CRITICAL)
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: fuseki-lucene-shacl-loader:scan
+          image-ref: faceted-search-for-apache-jena-loader:scan
           format: table
           severity: HIGH,CRITICAL
           scanners: vuln
           exit-code: '1'
           ignore-unfixed: false
 
-      - name: Push fuseki-lucene-shacl-loader (multi-arch)
+      - name: Push faceted-search-for-apache-jena-loader (multi-arch)
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: docker/build-push-action@v7
         with:

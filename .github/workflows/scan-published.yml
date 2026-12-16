@@ -15,8 +15,8 @@ permissions:
 env:
   ## Lowercase literal owner — see the note in docker.yml. The repo owner is
   ## "Kurrawong", and Docker repository names must be lowercase.
-  FUSEKI_IMAGE: ghcr.io/kurrawong/fuseki-lucene-shacl
-  LOADER_IMAGE: ghcr.io/kurrawong/fuseki-lucene-shacl-loader
+  FUSEKI_IMAGE: ghcr.io/kurrawong/faceted-search-for-apache-jena
+  LOADER_IMAGE: ghcr.io/kurrawong/faceted-search-for-apache-jena-loader
 
 jobs:
   scan:
@@ -29,24 +29,24 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Scan fuseki-lucene-shacl
+      - name: Scan faceted-search-for-apache-jena
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: ${{ env.FUSEKI_IMAGE }}:latest
           format: table
           severity: HIGH,CRITICAL
           scanners: vuln
-          output: trivy-fuseki-lucene-shacl.txt
+          output: trivy-faceted-search-for-apache-jena.txt
           exit-code: '0'
 
-      - name: Scan fuseki-lucene-shacl-loader
+      - name: Scan faceted-search-for-apache-jena-loader
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: ${{ env.LOADER_IMAGE }}:latest
           format: table
           severity: HIGH,CRITICAL
           scanners: vuln
-          output: trivy-fuseki-lucene-shacl-loader.txt
+          output: trivy-faceted-search-for-apache-jena-loader.txt
           exit-code: '0'
 
       - name: Detect findings
@@ -57,10 +57,10 @@ jobs:
           # table, so the file is empty / has no Total line.
           ai_findings=0
           loader_findings=0
-          if [ -s trivy-fuseki-lucene-shacl.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-fuseki-lucene-shacl.txt; then
+          if [ -s trivy-faceted-search-for-apache-jena.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-faceted-search-for-apache-jena.txt; then
             ai_findings=1
           fi
-          if [ -s trivy-fuseki-lucene-shacl-loader.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-fuseki-lucene-shacl-loader.txt; then
+          if [ -s trivy-faceted-search-for-apache-jena-loader.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-faceted-search-for-apache-jena-loader.txt; then
             loader_findings=1
           fi
           if [ "$ai_findings" = "1" ] || [ "$loader_findings" = "1" ]; then
@@ -79,18 +79,18 @@ jobs:
             echo "- **Scanned at:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
             echo ""
             echo "### \`${{ env.FUSEKI_IMAGE }}:latest\`"
-            if [ -s trivy-fuseki-lucene-shacl.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-fuseki-lucene-shacl.txt; then
+            if [ -s trivy-faceted-search-for-apache-jena.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-faceted-search-for-apache-jena.txt; then
               echo '```'
-              cat trivy-fuseki-lucene-shacl.txt
+              cat trivy-faceted-search-for-apache-jena.txt
               echo '```'
             else
               echo "_clean — no HIGH/CRITICAL findings_"
             fi
             echo ""
             echo "### \`${{ env.LOADER_IMAGE }}:latest\`"
-            if [ -s trivy-fuseki-lucene-shacl-loader.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-fuseki-lucene-shacl-loader.txt; then
+            if [ -s trivy-faceted-search-for-apache-jena-loader.txt ] && grep -qE "Total: [1-9][0-9]*" trivy-faceted-search-for-apache-jena-loader.txt; then
               echo '```'
-              cat trivy-fuseki-lucene-shacl-loader.txt
+              cat trivy-faceted-search-for-apache-jena-loader.txt
               echo '```'
             else
               echo "_clean — no HIGH/CRITICAL findings_"

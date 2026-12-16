@@ -9,7 +9,7 @@
 # code that breaks the quick start makes this script exit 1.
 #
 # Run: sh build-files/docker/test/test-runtime-quickstart.sh IMAGE
-# Example: sh build-files/docker/test/test-runtime-quickstart.sh fuseki-lucene-shacl:scan
+# Example: sh build-files/docker/test/test-runtime-quickstart.sh faceted-search-for-apache-jena:scan
 
 set -u
 

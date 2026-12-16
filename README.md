@@ -5,7 +5,7 @@ Faceted search for Apache Jena using Apache Lucene. It adds an entity-per-docume
 This repository is not Apache Jena, and it is not an Apache Software Foundation project. It started as a copy of [apache/jena](https://github.com/apache/jena) and merges upstream changes. Report problems with this index in this repository's issues, not on the Apache Jena mailing lists or issue tracker.
 
 - Documentation: [docs/](docs/), starting with the [user guide](docs/01-user-guide.md) and the [SPARQL API](docs/02-sparql-api.md).
-- Docker images: `ghcr.io/kurrawong/fuseki-lucene-shacl` and `ghcr.io/kurrawong/fuseki-lucene-shacl-loader`.
+- Docker images: `ghcr.io/kurrawong/faceted-search-for-apache-jena` and `ghcr.io/kurrawong/faceted-search-for-apache-jena-loader`.
 
 Apache, Apache Jena, Jena, Apache Lucene, Lucene and Fuseki are trademarks of The Apache Software Foundation.
 
