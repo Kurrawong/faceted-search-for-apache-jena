@@ -14,8 +14,8 @@ vars:
   # this size, which would not match the published tag.
   GIT_SHA:
     sh: git rev-parse --short=7 HEAD 2>/dev/null || echo unknown
-  RUNTIME_IMAGE_NAME: '{{.RUNTIME_IMAGE_NAME | default "fuseki-lucene-shacl"}}'
-  IMAGE_NAME: '{{.IMAGE_NAME | default "fuseki-lucene-shacl-loader"}}'
+  RUNTIME_IMAGE_NAME: '{{.RUNTIME_IMAGE_NAME | default "faceted-search-for-apache-jena"}}'
+  IMAGE_NAME: '{{.IMAGE_NAME | default "faceted-search-for-apache-jena-loader"}}'
   IMAGE_TAG: '{{.IMAGE_TAG | default .VERSION}}'
   # Must be lowercase: Docker repository names reject uppercase, so "Kurrawong"
   # cannot be used verbatim.

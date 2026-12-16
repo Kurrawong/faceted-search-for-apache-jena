@@ -5,12 +5,17 @@ SHACL-based text indexing, spatial indexing, and TDB2 datasets.
 
 ## Images
 
+The images are published as `ghcr.io/kurrawong/faceted-search-for-apache-jena` and
+`ghcr.io/kurrawong/faceted-search-for-apache-jena-loader`. Before release 0.1.0 they were
+named `fuseki-lucene-shacl` and `fuseki-lucene-shacl-loader`. CI still pushes every tag
+to the old names for a transition period. Change your references to the new names.
+
 Both images come from a single `Dockerfile`, selected with `--target`:
 
-**`--target runtime`** (`fuseki-lucene-shacl`) — Runs a Fuseki server with a mounted config
+**`--target runtime`** (`faceted-search-for-apache-jena`) — Runs a Fuseki server with a mounted config
 and pre-built databases.
 
-**`--target loader`** (`fuseki-lucene-shacl-loader`) — Bulk data loading and index building.
+**`--target loader`** (`faceted-search-for-apache-jena-loader`) — Bulk data loading and index building.
 Runs `loader-entrypoint.sh` to load RDF data into TDB2 and optionally build text
 and spatial indexes.
 
@@ -42,7 +47,7 @@ version identifies upstream rather than any state of this fork. It is recorded a
 
 ```bash
 docker inspect --format '{{json .Config.Labels}}' \
-  ghcr.io/kurrawong/fuseki-lucene-shacl:latest | jq
+  ghcr.io/kurrawong/faceted-search-for-apache-jena:latest | jq
 ```
 
 Do this against a **published** image. A locally built one inherits
@@ -59,7 +64,7 @@ docker run \
   -v "./databases:/databases" \
   -v "./config.ttl:/config.ttl" \
   --rm \
-  ghcr.io/kurrawong/fuseki-lucene-shacl-loader:latest
+  ghcr.io/kurrawong/faceted-search-for-apache-jena-loader:latest
 ```
 
 The loader reads the assembler config at `/config.ttl` to discover the TDB2
@@ -75,7 +80,7 @@ docker run \
   -v "./databases:/databases" \
   -v "./config.ttl:/config.ttl" \
   --rm \
-  ghcr.io/kurrawong/fuseki-lucene-shacl-loader:latest
+  ghcr.io/kurrawong/faceted-search-for-apache-jena-loader:latest
 ```
 
 ## Environment Variables
@@ -156,7 +161,7 @@ docker run \
   -v "./databases:/databases" \
   -v "./config.ttl:/config.ttl" \
   -p 3030:3030 \
-  ghcr.io/kurrawong/fuseki-lucene-shacl:latest
+  ghcr.io/kurrawong/faceted-search-for-apache-jena:latest
 ```
 
 The runtime image starts Fuseki with `--config /config.ttl` and enables
@@ -171,10 +176,10 @@ From the repository root:
 
 ```bash
 # Loader image
-docker build --target loader -f build-files/docker/Dockerfile -t fuseki-lucene-shacl-loader:dev .
+docker build --target loader -f build-files/docker/Dockerfile -t faceted-search-for-apache-jena-loader:dev .
 
 # Runtime image
-docker build --target runtime -f build-files/docker/Dockerfile -t fuseki-lucene-shacl:dev .
+docker build --target runtime -f build-files/docker/Dockerfile -t faceted-search-for-apache-jena:dev .
 ```
 
 The Dockerfile is multi-stage: a shared `builder` stage runs Maven once
