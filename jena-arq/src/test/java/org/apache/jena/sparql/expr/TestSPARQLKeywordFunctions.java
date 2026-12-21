@@ -707,14 +707,13 @@ public class TestSPARQLKeywordFunctions
         if ( nv.asNode().sameTermAs(nvr.asNode()) )
             return;
 
-        // Not NaNs!
-        assertTrue(NodeValue.sameValueAs(nvr, nv), "Not same value: Expected: " + nvr + " : Actual = " + nv);
+        assertTrue(NodeValue.equalsByValue(nvr, nv), "Not equal values: Expected: " + nvr + " : Actual = " + nv);
         // test result must be lexical form exact.
         assertEquals(r, nv.asNode());
     }
 
     private void testEvalException(String exprStr) {
         Expr expr = ExprUtils.parse(exprStr);
-        assertThrows(ExprEvalException.class,()->expr.eval(null, LibTestExpr.createTest()));
+        assertThrows(ExprEvalException.class,()->expr.eval(null, LibTestExpr.createTestEnv()));
     }
 }
