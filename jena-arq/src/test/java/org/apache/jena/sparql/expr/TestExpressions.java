@@ -128,6 +128,13 @@ public class TestExpressions
     @Test public void numeric_30() { testNumeric("10000000000000000000000000000+1", new BigInteger("10000000000000000000000000001")); }
     @Test public void numeric_31() { testNumeric("-10000000000000000000000000000+1", new BigInteger("-9999999999999999999999999999")); }
 
+    @Test public void numeric_40() { assertThrows(ExprEvalException.class, ()-> testEval("0.0/0")); }
+    @Test public void numeric_41() { assertThrows(ExprEvalException.class, ()-> testEval("0/0.0")); }
+    @Test public void numeric_42() { assertThrows(ExprEvalException.class, ()-> testEval("0.0/0.0")); }
+    @Test public void numeric_43() { assertThrows(ExprEvalException.class, ()-> testEval("1.0/0")); }
+    @Test public void numeric_44() { assertThrows(ExprEvalException.class, ()-> testEval("1/0.0")); }
+    @Test public void numeric_45() { assertThrows(ExprEvalException.class, ()-> testEval("1.0/0.0")); }
+
     @Test public void boolean_1() { testBoolean("4111222333444 > 1234", 4111222333444L > 1234); }
     @Test public void boolean_2() { testBoolean("4111222333444 < 1234", 4111222333444L < 1234L); }
     @Test public void boolean_3() { testBoolean("1.5 < 2", 1.5 < 2 ); }
@@ -548,7 +555,7 @@ public class TestExpressions
         NodeValue v = expr.eval(binding, env);
     }
 
-    // Evaluate and test against an SSEw-rriter expected value
+    // Evaluate and test for node equality against an SSE-writer syntax expected value
     private static void testEval(String string, String expectedStr) {
         Expr expr = parseToEnd(string);
         Binding binding = BindingFactory.empty();
@@ -557,7 +564,6 @@ public class TestExpressions
         NodeValue expected = SSE.parseNodeValue(expectedStr);
         assertEquals(expected, actual);
     }
-
 
     // All value testing should be parseToEnd
     private static void testNumeric(String string, int i) {

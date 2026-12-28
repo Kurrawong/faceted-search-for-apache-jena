@@ -28,7 +28,7 @@
   <artifactId>jena</artifactId>
   <packaging>pom</packaging>
   <url>https://jena.apache.org/</url>
-  <version>6.4.0-SNAPSHOT</version>
+  <version>6.5.0-SNAPSHOT</version>
 
   <parent>
     <groupId>org.apache</groupId>
@@ -60,18 +60,17 @@
     <java.version>21</java.version>
 
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.build.outputTimestamp>2026-11-17T12:08:06Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-12-12T12:09:46Z</project.build.outputTimestamp>
 
     <!-- Logging -->
     <ver.slf4j>2.0.20</ver.slf4j>
     <ver.log4j2>2.26.1</ver.log4j2>
 
     <!-- JSON-LD 1.1 -->
-    <ver.titanium-json-ld>1.7.0</ver.titanium-json-ld>
-    <ver.jakarta.json>2.0.1</ver.jakarta.json>
+    <ver.titanium-json-ld>2.0.1</ver.titanium-json-ld>
 
     <!-- These two must be in-step -->
-    <ver.jetty>12.1.15</ver.jetty>
+    <ver.jetty>12.1.16</ver.jetty>
     <ver.jakarta-servlet>6.1.0</ver.jakarta-servlet>
 
     <!--
@@ -80,7 +79,7 @@
     -->
     <ver.shiro>2.2.1</ver.shiro>
 
-    <ver.protobuf>4.36.2</ver.protobuf>
+    <ver.protobuf>4.37.1</ver.protobuf>
     <ver.libthrift>0.25.0</ver.libthrift>
 
     <ver.caffeine>3.3.1</ver.caffeine>
@@ -102,8 +101,8 @@
     <ver.commons-fileupload>2.0.0-M5</ver.commons-fileupload>
 
     <ver.dexxcollection>0.7</ver.dexxcollection>
-    <ver.micrometer>1.18.0</ver.micrometer>
-    <ver.roaringbitmap>1.6.30</ver.roaringbitmap>
+    <ver.micrometer>1.18.1</ver.micrometer>
+    <ver.roaringbitmap>1.7.1</ver.roaringbitmap>
     <ver.opencsv>5.12.0</ver.opencsv>
 
     <!-- Testing -->
@@ -111,7 +110,7 @@
     <ver.junit>6.1.3</ver.junit>
  
     <ver.mockito>5.25.0</ver.mockito>
-    <ver.awaitility>4.4.0</ver.awaitility>
+    <ver.awaitility>4.4.1</ver.awaitility>
 
     <!-- For testing, not shipped -->
     <ver.graalvm>25.6.5.1</ver.graalvm>
@@ -125,14 +124,14 @@
     <ver.jts>1.20.0</ver.jts>
     <ver.jdom2>2.0.6.1</ver.jdom2>
     <!-- Used in jena-fuseki-mod-geosparql -->
-    <ver.selenium-java>4.54.0</ver.selenium-java>
-    <ver.webdrivermanager>6.4.0</ver.webdrivermanager>
+    <ver.selenium-java>4.55.0</ver.selenium-java>
+    <ver.webdrivermanager>6.4.1</ver.webdrivermanager>
 
     <!-- Plugins -->
     <ver.plugin.rat>0.18</ver.plugin.rat>
     <ver.plugin.assembly>3.8.0</ver.plugin.assembly>
     <ver.plugin.compiler>3.16.0</ver.plugin.compiler>
-    <ver.plugin.surefire>3.6.1</ver.plugin.surefire>
+    <ver.plugin.surefire>3.7.0</ver.plugin.surefire>
     <ver.plugin.javadoc>3.12.0</ver.plugin.javadoc>
     <ver.plugin.shade>3.6.2</ver.plugin.shade>
     <ver.plugin.enforcer>3.7.0</ver.plugin.enforcer>
@@ -540,24 +539,6 @@
         <groupId>com.apicatalog</groupId>
         <artifactId>titanium-json-ld</artifactId>
         <version>${ver.titanium-json-ld}</version>
-      </dependency>
-      <!-- Eclipse Public License 2.0 (category-B) -->
-      <!--
-          Not required if using org.glassfish:jakarta.json because
-          that contains a copy. Less shading warnings if not used
-          in jena-arq.
-      -->
-      <dependency>
-        <groupId>jakarta.json</groupId>
-        <artifactId>jakarta.json-api</artifactId>
-        <version>${ver.jakarta.json}</version>
-      </dependency>
-
-      <!-- Eclipse Public License 2.0 (category-B) -->
-      <dependency>
-        <groupId>org.glassfish</groupId>
-        <artifactId>jakarta.json</artifactId>
-        <version>${ver.jakarta.json}</version>
       </dependency>
       <!-- End JSON-LD 1.1 read support -->
 
